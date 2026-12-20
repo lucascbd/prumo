@@ -56,7 +56,7 @@
             if (!('Notification' in window)) {
                 statusDiv.className = 'p-4 rounded-lg border-2 border-red-500 bg-red-50';
                 statusDiv.innerHTML = `
-                    <p class="font-bold text-red-700">❌ Navegador não suporta notificações</p>
+                    <p class="font-bold text-red-700">${ic('err', 16, 'margin-top:-2px')} Navegador não suporta notificações</p>
                     <p class="text-sm text-red-600">Tente usar Chrome, Edge ou Firefox</p>
                 `;
                 return;
@@ -67,19 +67,19 @@
             if (permission === 'granted') {
                 statusDiv.className = 'p-4 rounded-lg border-2 border-green-500 bg-green-50';
                 statusDiv.innerHTML = `
-                    <p class="font-bold text-green-700">✅ Notificações permitidas</p>
+                    <p class="font-bold text-green-700">${ic('ok', 16, 'margin-top:-2px')} Notificações permitidas</p>
                     <p class="text-sm text-green-600">Você receberá notificações normalmente</p>
                 `;
             } else if (permission === 'denied') {
                 statusDiv.className = 'p-4 rounded-lg border-2 border-red-500 bg-red-50';
                 statusDiv.innerHTML = `
-                    <p class="font-bold text-red-700">❌ Notificações Bloqueadas</p>
+                    <p class="font-bold text-red-700">${ic('err', 16, 'margin-top:-2px')} Notificações Bloqueadas</p>
                     <p class="text-sm text-red-600">Ative nas configurações do navegador</p>
                 `;
             } else {
                 statusDiv.className = 'p-4 rounded-lg border-2 border-yellow-500 bg-yellow-50';
                 statusDiv.innerHTML = `
-                    <p class="font-bold text-yellow-700">⚠️ Permissão necessária</p>
+                    <p class="font-bold text-yellow-700">${ic('warn', 16, 'margin-top:-2px')} Permissão necessária</p>
                     <p class="text-sm text-yellow-600">Clique em "Permitir notificações"</p>
                 `;
             }
@@ -139,15 +139,16 @@
             
             // Atualizar título baseado no painel
             const titles = {
-                'notifications': '🔔 Notificações',
-                'recurring': '🔁 Recorrentes',
-                'targets': '🎯 Targets',
-                'payments': '💳 Pagamento',
-                'categories': '🛍️ Categorias',
-                'profiles': '⚖️ Perfis',
-                'users': '👥 Usuários'
+                'notifications': ['bell', 'Notificações'],
+                'recurring': ['repeat', 'Recorrentes'],
+                'targets': ['target', 'Targets'],
+                'payments': ['card', 'Pagamento'],
+                'categories': ['bag', 'Categorias'],
+                'profiles': ['balance', 'Perfis'],
+                'users': ['users', 'Usuários']
             };
-            if (title) title.textContent = titles[panel] || 'Configurações';
+            const _t = titles[panel];
+            if (title) title.innerHTML = _t ? `${ic(_t[0], 20, 'margin:-3px 6px 0 0')}${_t[1]}` : 'Configurações';
 
             // Carregar dados do painel
             if (panel === 'recurring') {
@@ -212,7 +213,7 @@
                     const enabled = r.is_enabled !== false;
                     const cardOpacity = enabled ? '1' : '0.45';
                     const toggleTitle = enabled ? 'Pausar (não gera despesas)' : 'Ativar';
-                    const toggleIcon = enabled ? '⏸️' : '▶️';
+                    const toggleIcon = enabled ? ic('pause', 16) : ic('play', 16);
                     return `<div class="target-item" style="background: #f1f3f4;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,0.1);opacity:${cardOpacity};">
                         <div style="flex:1;min-width:0;">
                             <div style="display:flex;align-items:baseline;gap:6px;min-width:0;">
@@ -221,10 +222,10 @@
                             </div>
                             <p style="font-size:12px;color:${subColor};margin:1px 0 0 0;">${profLabel}</p>
                             <p style="font-size:12px;color:${subColor};margin:1px 0 0 0;">${paidLabel}</p>
-                            <p style="font-size:12px;color:${subColor};margin:1px 0 0 0;">🗓️ ${freqLabel}</p>
+                            <p style="font-size:12px;color:${subColor};margin:1px 0 0 0;">${ic('calendar', 13, 'margin-top:-2px')} ${freqLabel}</p>
                         </div>
                         <div style="display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;flex-shrink:0;align-items:center;margin-left:6px;">
-                            ${canEdit ? `<button onclick="toggleRecurringEnabled(${r.id})" title="${toggleTitle}" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">${toggleIcon}</button><button onclick="showRecurringModal(${r.id})" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">✏️</button><button onclick="deleteRecurring(${r.id})" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">🗑️</button>` : ''}
+                            ${canEdit ? `<button onclick="toggleRecurringEnabled(${r.id})" title="${toggleTitle}" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">${toggleIcon}</button><button onclick="showRecurringModal(${r.id})" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">${ic('edit', 16)}</button><button onclick="deleteRecurring(${r.id})" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">${ic('trash', 16)}</button>` : ''}
                         </div>
                     </div>`;
                 }).join('');
@@ -289,7 +290,7 @@
             const _recSelPmId = rec?.payment_method_id || user.preferred_payment_method || (_recPmList[0]?.id || null);
             const pmRow = _recPmList.map(pm => {
                 const on = pm.id === _recSelPmId;
-                const imgHtml = pm.icon_path ? '<img src="' + pm.icon_path + '" style="width:26px;height:26px;object-fit:contain;">' : '<span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:' + (pm.color||'#999') + ';font-size:12px;">💳</span>';
+                const imgHtml = pm.icon_path ? '<img src="' + pm.icon_path + '" style="width:26px;height:26px;object-fit:contain;">' : '<span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:' + (pm.color||'#999') + ';color:#fff;">' + ic('card', 17) + '</span>';
                 return '<label class="flex flex-col items-center gap-1 cursor-pointer tgt-pm-label" onclick="event.stopPropagation()"><div class="pm-option ' + (on?'selected':'') + '" id="rec_pm_wrap_' + pm.id + '" style="width:44px;height:44px;border-radius:12px;border:2px solid ' + (on?optionBorder:'transparent') + ';display:flex;align-items:center;justify-content:center;background:' + (on?optionSelectedBg:optionBg) + ';transition:.15s;">' + imgHtml + '</div><input type="radio" name="rec_pm" class="sr-only" value="' + pm.id + '" ' + (on?'checked':'') + ' onchange="recUpdatePm()"><span class="text-xs" style="max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + pm.description + '</span></label>';
             }).join('');
 
@@ -304,10 +305,10 @@
                         <div style="background:#e8f0fe;padding:1.25rem 1.5rem;border-radius:28px 28px 0 0;flex-shrink:0;">
                             <div class="flex justify-between items-center">
                                 <div class="flex items-center gap-3">
-                                    <div style="width:40px;height:40px;background:#d2e3fc;border-radius:50%;display:flex;align-items:center;justify-content:center;"><span style="font-size:1.1rem;">🔁</span></div>
+                                    <div style="width:40px;height:40px;background:#d2e3fc;border-radius:50%;display:flex;align-items:center;justify-content:center;"><span style="display:flex;color:#1a73e8;">${ic('repeat', 20)}</span></div>
                                     <h2 style="font-size:1.25rem;font-weight:500;color:#202124;margin:0;">${rec ? 'Editar' : 'Adicionar'} recorrente</h2>
                                 </div>
-                                <button type="button" onclick="closeModal()" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;"><span style="font-size:1.5rem;color:#5f6368;">✕</span></button>
+                                <button type="button" onclick="closeModal()" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;"><span style="display:flex;color:#5f6368;">${ic('close', 22)}</span></button>
                             </div>
                         </div>
                         <form id="recurringForm" class="flex flex-col" style="flex:1;overflow:hidden;">
@@ -443,7 +444,7 @@
             list.innerHTML = pms.map(pm => {
                 const imgHtml = pm.icon_path
                     ? `<img src="${pm.icon_path}" style="width:28px;height:28px;object-fit:contain;flex-shrink:0;">`
-                    : `<span style="width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};font-size:14px;flex-shrink:0;">💳</span>`;
+                    : `<span style="width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};color:#fff;flex-shrink:0;">${ic('card', 20)}</span>`;
                 const badge = pm.is_card ? `<span class="admin-badge" style="font-size:10px;background:#e8f0fe;color:#1a73e8;border-radius:10px;padding:2px 6px;margin-left:4px;vertical-align:middle;white-space:nowrap;">Cartão</span>` : '';
                 const fmtClosing = d => { const p = d.split('-'); return `${p[2]}/${p[1]}`; };
                 const dueInfo = pm.is_card && pm.due_day
@@ -451,7 +452,7 @@
                     : '';
                 return `<div class="pm-item" data-id="${pm.id}" style="background:#f1f3f4;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,0.1);">
                     <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
-                        <span style="font-size:16px;color:#9aa0a6;cursor:grab;padding:4px;flex-shrink:0;">☰</span>
+                        <span style="font-size:16px;color:#9aa0a6;cursor:grab;padding:4px;flex-shrink:0;">${ic('drag', 18)}</span>
                         ${imgHtml}
                         <div style="min-width:0;">
                             <p style="font-weight:500;margin:0;font-size:14px;line-height:1.4;">${pm.description}${badge}</p>
@@ -464,8 +465,8 @@
                             <img src="/icons/system/${pm.is_closed ? 'lock' : 'unlock'}.png" style="width:18px;height:18px;object-fit:contain;opacity:0.7;">
                         </button>` : ''}
                         ${pm.color ? `<div style="width:20px;height:20px;border-radius:4px;background:${pm.color};flex-shrink:0;"></div>` : ''}
-                        <button onclick="showPaymentMethodModal(${pm.id})" style="background:none;border:none;cursor:pointer;font-size:14px;">✏️</button>
-                        <button onclick="deleteItem('payment-methods',${pm.id})" style="background:none;border:none;cursor:pointer;font-size:14px;">🗑️</button>
+                        <button onclick="showPaymentMethodModal(${pm.id})" style="background:none;border:none;cursor:pointer;font-size:14px;">${ic('edit', 16)}</button>
+                        <button onclick="deleteItem('payment-methods',${pm.id})" style="background:none;border:none;cursor:pointer;font-size:14px;">${ic('trash', 16)}</button>
                     </div>
                 </div>`;
             }).join('');
@@ -528,10 +529,10 @@
                         <div style="background:${headerBg};padding:1.25rem 1.5rem;border-radius:28px 28px 0 0;flex-shrink:0;">
                             <div class="flex justify-between items-center">
                                 <div class="flex items-center gap-3">
-                                    <div style="width:40px;height:40px;background:#d2e3fc;border-radius:50%;display:flex;align-items:center;justify-content:center;"><span style="font-size:1.1rem;">💳</span></div>
+                                    <div style="width:40px;height:40px;background:#d2e3fc;border-radius:50%;display:flex;align-items:center;justify-content:center;"><span style="display:flex;color:#1a73e8;">${ic('card', 20)}</span></div>
                                     <h2 style="font-size:1.25rem;font-weight:500;color:${textColor};margin:0;">${pm ? 'Editar' : 'Novo'} método</h2>
                                 </div>
-                                <button onclick="closeModal()" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;"><span style="font-size:1.5rem;color:${labelColor};">✕</span></button>
+                                <button onclick="closeModal()" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;"><span style="display:flex;color:${labelColor};">${ic('close', 22)}</span></button>
                             </div>
                         </div>
                         <form id="pmForm" class="flex flex-col" style="flex:1;overflow:hidden;">
@@ -544,17 +545,17 @@
                                     <label class="block text-sm font-medium mb-2" style="color:${labelColor};">Ícone</label>
                                     <div style="display:flex;align-items:center;gap:12px;">
                                         <div id="pm_icon_preview" style="width:44px;height:44px;border-radius:12px;background:${checkboxBg};display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid ${inputBorder};">
-                                            ${pm?.icon_path ? `<img src="${pm.icon_path}" style="width:30px;height:30px;object-fit:contain;">` : '<span style="font-size:1.3rem;">💳</span>'}
+                                            ${pm?.icon_path ? `<img src="${pm.icon_path}" style="width:30px;height:30px;object-fit:contain;">` : '' + ic('card', 22) + ''}
                                         </div>
                                         <div style="flex:1;display:flex;flex-direction:column;gap:5px;">
                                             <div style="display:flex;gap:8px;">
                                                 <button type="button" onclick="document.getElementById('pm_icon_file').click()"
                                                     style="flex:1;height:36px;border-radius:10px;border:1px solid ${inputBorder};background:${checkboxBg};color:${textColor};font-size:13px;cursor:pointer;">
-                                                    📁 Arquivo
+                                                    ${ic('folder', 16, 'margin-top:-2px')} Arquivo
                                                 </button>
                                                 <button type="button" id="pm_gallery_btn" onclick="togglePmGallery()"
                                                     style="flex:1;height:36px;border-radius:10px;border:1px solid ${inputBorder};background:${checkboxBg};color:${textColor};font-size:13px;cursor:pointer;">
-                                                    🖼️ Galeria
+                                                    ${ic('image', 16, 'margin-top:-2px')} Galeria
                                                 </button>
                                             </div>
                                         </div>
@@ -624,7 +625,7 @@
                         const delBadge = user.is_admin
                             ? `<div id="gallery_del_${_galleryPathId(path)}" class="gallery-del-badge"
                                 onclick="deletePmGalleryIcon(event,'${path}')"
-                                style="display:none;position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#d93025;color:white;font-size:11px;font-weight:700;align-items:center;justify-content:center;cursor:pointer;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,0.4);line-height:1;">✕</div>`
+                                style="display:none;position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#d93025;color:white;font-size:11px;font-weight:700;align-items:center;justify-content:center;cursor:pointer;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,0.4);line-height:1;">${ic('close', 12)}</div>`
                             : '';
                         const longPressAttrs = user.is_admin
                             ? `onmousedown="startGalleryLongPress('${path}')" onmouseup="cancelGalleryLongPress()" onmouseleave="cancelGalleryLongPress()" ontouchstart="startGalleryLongPress('${path}')" ontouchend="cancelGalleryLongPress()" ontouchmove="cancelGalleryLongPress()"`
@@ -668,7 +669,7 @@
                     await api(`${API}/payment-methods/icons-library/${filename}`, { method: 'DELETE' });
                     if (document.getElementById('pm_icon_path').value === path) {
                         document.getElementById('pm_icon_path').value = '';
-                        document.getElementById('pm_icon_preview').innerHTML = '<span style="font-size:1.3rem;">💳</span>';
+                        document.getElementById('pm_icon_preview').innerHTML = '' + ic('card', 22) + '';
                     }
                     await loadPmGalleryGrid();
                 } catch(e) { alert(e.message); }
@@ -760,7 +761,7 @@
                 <!-- Status de Permissão -->
                 <div style="padding: 12px; background: ${permission === 'granted' ? '#e6f4ea' : '#fef7e0'}; border-radius: 12px; margin-bottom: 16px;">
                     <p style="font-size: 13px; color: ${permission === 'granted' ? '#137333' : '#b06000'}; margin: 0;">
-                        ${permission === 'granted' ? '✅ Permissão concedida' : '⚠️ Permissão: ' + permission}
+                        ${permission === 'granted' ? '' + ic('ok', 14, 'margin-top:-2px') + ' Permissão concedida' : '' + ic('warn', 14, 'margin-top:-2px') + ' Permissão: ' + permission}
                     </p>
                 </div>
                 
@@ -930,7 +931,7 @@
                 return `
                 <div class="category-item" data-id="${c.id}" style="background: #f1f3f4; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.1); opacity: ${hidden ? '0.5' : '1'};">
                     <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
-                        ${user.is_admin ? '<span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px; flex-shrink: 0;">☰</span>' : ''}
+                        ${user.is_admin ? '<span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px; flex-shrink: 0;">' + ic('drag', 18) + '</span>' : ''}
                         <span style="font-size: 1.5rem; flex-shrink: 0;">${c.icon || '📁'}</span>
                         <div style="min-width: 0;">
                             <p style="font-weight: 500; margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.name}</p>
@@ -943,8 +944,8 @@
                             style="background: none; border: none; cursor: pointer; padding: 2px; display: flex; align-items: center; opacity: ${hidden ? '0.4' : '0.6'};">
                             <img src="${hidden ? '/icons/system/unseen-black.png' : '/icons/system/seen-black.png'}" class="dark-invert-icon" style="width:18px;height:18px;"></button>
                         ${user.is_admin ? `
-                            <button onclick="editCategory(${c.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">✏️</button>
-                            <button onclick="deleteItem('categories', ${c.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">🗑️</button>
+                            <button onclick="editCategory(${c.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
+                            <button onclick="deleteItem('categories', ${c.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
                         ` : ''}
                     </div>
                 </div>`;
@@ -1003,14 +1004,14 @@
                 <div class="profile-item" data-id="${p.id}" style="background: #f1f3f4; border-radius: 12px; padding: 12px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            ${user.is_admin ? '<span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px;">☰</span>' : ''}
+                            ${user.is_admin ? '<span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px;">' + ic('drag', 18) + '</span>' : ''}
                             <span style="font-size: 1.25rem;">${p.emoji || '⚖️'}</span>
                             <p style="font-weight: 500; margin: 0; font-size: 14px;">${p.name}</p>
                         </div>
                         ${user.is_admin ? `
                             <div style="display: flex; gap: 8px;">
-                                <button onclick="editProfile(${p.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">✏️</button>
-                                <button onclick="deleteItem('profiles', ${p.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">🗑️</button>
+                                <button onclick="editProfile(${p.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
+                                <button onclick="deleteItem('profiles', ${p.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
                             </div>
                         ` : ''}
                     </div>
@@ -1066,7 +1067,7 @@
             container.innerHTML = sortedUsers.map(u => `
                 <div class="user-item" data-id="${u.id}" style="background: #f1f3f4; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                     <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
-                        ${user.is_admin ? '<span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px; flex-shrink: 0;">☰</span>' : ''}
+                        ${user.is_admin ? '<span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px; flex-shrink: 0;">' + ic('drag', 18) + '</span>' : ''}
                         <span style="font-size: 1.25rem; flex-shrink: 0;">${u.emoji || '👤'}</span>
                         <div style="width: 16px; height: 16px; border-radius: 4px; background: ${u.color || '#3B82F6'}; flex-shrink: 0;"></div>
                         <div style="min-width: 0;">
@@ -1079,10 +1080,10 @@
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
                         ${(user.is_admin || u.id === user.id) ? `
-                            <button onclick="editUser(${u.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">✏️</button>
+                            <button onclick="editUser(${u.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
                         ` : ''}
                         ${user.is_admin && u.id !== user.id ? `
-                            <button onclick="deleteItem('users', ${u.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">🗑️</button>
+                            <button onclick="deleteItem('users', ${u.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
                         ` : ''}
                     </div>
                 </div>

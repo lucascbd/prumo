@@ -466,14 +466,14 @@
             try {
                 const res = await api(`${API}/admin/ipca/ingest`, { method: 'POST' });
                 icon.style.animation = '';
-                icon.textContent = '✅';
-                setTimeout(() => { icon.textContent = '🔄'; }, 3000);
+                icon.innerHTML = ic('ok', 18);
+                setTimeout(() => { icon.innerHTML = ic('refresh', 18); }, 3000);
                 await loadInflation();
             } catch(e) {
                 icon.style.animation = '';
-                icon.textContent = '❌';
+                icon.innerHTML = ic('err', 18);
                 alert('Erro ao atualizar IPCA: ' + e.message);
-                setTimeout(() => { icon.textContent = '🔄'; }, 3000);
+                setTimeout(() => { icon.innerHTML = ic('refresh', 18); }, 3000);
             } finally {
                 btn.disabled = false;
             }
@@ -592,7 +592,7 @@
                 // inflSelectedCatIds === []  manter vazio (usuário desmarcou tudo)
                 const _allCatSel = inflSelectedCatIds.length >= _availCats.length;
                 document.getElementById('inflCatContainer').innerHTML =
-                    '<label class="flex items-center gap-2 py-1 hover:bg-blue-50 cursor-pointer px-2 rounded font-medium border-b mb-1 pb-2"><input type="checkbox" id="inflCatAll" ' + (_allCatSel ? 'checked' : '') + ' onchange="toggleAllInflCats(this.checked)"><span>📋</span><span class="text-sm">Todas</span></label>' +
+                    '<label class="flex items-center gap-2 py-1 hover:bg-blue-50 cursor-pointer px-2 rounded font-medium border-b mb-1 pb-2"><input type="checkbox" id="inflCatAll" ' + (_allCatSel ? 'checked' : '') + ' onchange="toggleAllInflCats(this.checked)"><span style="display:flex;">' + ic('list', 16) + '</span><span class="text-sm">Todas</span></label>' +
                     _availCats.map(c =>
                         '<label class="flex items-center gap-2 py-1 hover:bg-gray-100 cursor-pointer px-2 rounded"><input type="checkbox" class="infl-cat-cb" value="' + c.id + '" ' + (inflSelectedCatIds.includes(c.id) ? 'checked' : '') + ' onchange="toggleInflCat(' + c.id + ')"><span>' + (c.icon || '📁') + '</span><span class="text-sm truncate">' + c.name + '</span></label>'
                     ).join('');
@@ -1010,12 +1010,12 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                                 html += `<div><b>Volume:</b> <span style="color:${volumeCor}">${fmtSign(d.efeito_volume)}R$ ${formatBRL(Math.abs(d.efeito_volume))} (${fmtSign(d.efeito_volume)}${fmtPct(Math.abs(d.efeito_volume_pct),1)}%)</span></div>`;
                                                 if (d.avg_spend_last != null) {
                                                     html += hr;
-                                                    html += `<div><b>Total:</b> <span style="color:${numColor}">R$ ${formatBRL(d.avg_spend_prev)}</span> ➔ <span style="color:${numColor}">R$ ${formatBRL(d.avg_spend_last)}</span></div>`;
+                                                    html += `<div><b>Total:</b> <span style="color:${numColor}">R$ ${formatBRL(d.avg_spend_prev)}</span> ${ic('next', 12, 'margin-top:-2px')} <span style="color:${numColor}">R$ ${formatBRL(d.avg_spend_last)}</span></div>`;
                                                 }
                                                 if (d.avg_price_last != null) {
                                                     const fmtVol = v => v == null ? '—' : (v % 1 === 0 ? String(v) : Number(v).toFixed(1).replace('.', ','));
-                                                    html += `<div><b>Ticket:</b> <span style="color:${numColor}">R$ ${formatBRL(d.avg_price_prev)}</span> ➔ <span style="color:${numColor}">R$ ${formatBRL(d.avg_price_last)}</span></div>`;
-                                                    html += `<div><b>Qtd:</b> <span style="color:${numColor}">${fmtVol(d.vol_prev)}</span> ➔ <span style="color:${numColor}">${fmtVol(d.vol_last)}</span></div>`;
+                                                    html += `<div><b>Ticket:</b> <span style="color:${numColor}">R$ ${formatBRL(d.avg_price_prev)}</span> ${ic('next', 12, 'margin-top:-2px')} <span style="color:${numColor}">R$ ${formatBRL(d.avg_price_last)}</span></div>`;
+                                                    html += `<div><b>Qtd:</b> <span style="color:${numColor}">${fmtVol(d.vol_prev)}</span> ${ic('next', 12, 'margin-top:-2px')} <span style="color:${numColor}">${fmtVol(d.vol_last)}</span></div>`;
                                                 }
                                                 return html;
                                             });
@@ -1199,17 +1199,17 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                         const volumeCor = d.efeito_volume === 0 ? numColor : (d.efeito_volume < 0 ? '#34a853' : '#ea4335');
                                         const hr = `<div style="border-top:1px solid ${dark?'#5f6368':'#dadce0'};margin:5px 0;"></div>`;
                                         let html = `<div style="font-weight:600;margin-bottom:4px;">${ctx.tooltip.title?.[0] ?? ''}</div>`;
-                                        html += `<div style="font-size:11px;color:${numColor};margin-bottom:4px;">${fmtMonthLabel(monthB)} ➔ ${fmtMonthLabel(monthA)}</div>`;
+                                        html += `<div style="font-size:11px;color:${numColor};margin-bottom:4px;">${fmtMonthLabel(monthB)} ${ic('next', 12, 'margin-top:-2px')} ${fmtMonthLabel(monthA)}</div>`;
                                         html += `<div><b>Preço:</b> <span style="color:${precoCor}">${fmtSign(d.efeito_preco)}R$ ${formatBRL(Math.abs(d.efeito_preco))} (${fmtSign(d.efeito_preco)}${fmtPct(Math.abs(d.efeito_preco_pct),1)}%)</span></div>`;
                                         html += `<div><b>Volume:</b> <span style="color:${volumeCor}">${fmtSign(d.efeito_volume)}R$ ${formatBRL(Math.abs(d.efeito_volume))} (${fmtSign(d.efeito_volume)}${fmtPct(Math.abs(d.efeito_volume_pct),1)}%)</span></div>`;
                                         if (d.avg_spend_last != null) {
                                             html += hr;
-                                            html += `<div><b>Total:</b> <span style="color:${numColor}">R$ ${formatBRL(d.avg_spend_prev)}</span> ➔ <span style="color:${numColor}">R$ ${formatBRL(d.avg_spend_last)}</span></div>`;
+                                            html += `<div><b>Total:</b> <span style="color:${numColor}">R$ ${formatBRL(d.avg_spend_prev)}</span> ${ic('next', 12, 'margin-top:-2px')} <span style="color:${numColor}">R$ ${formatBRL(d.avg_spend_last)}</span></div>`;
                                         }
                                         if (d.avg_price_last != null) {
                                             const fmtVol = v => v == null ? '—' : (v % 1 === 0 ? String(v) : Number(v).toFixed(1).replace('.', ','));
-                                            html += `<div><b>Ticket:</b> <span style="color:${numColor}">R$ ${formatBRL(d.avg_price_prev)}</span> ➔ <span style="color:${numColor}">R$ ${formatBRL(d.avg_price_last)}</span></div>`;
-                                            html += `<div><b>Qtd:</b> <span style="color:${numColor}">${fmtVol(d.vol_prev)}</span> ➔ <span style="color:${numColor}">${fmtVol(d.vol_last)}</span></div>`;
+                                            html += `<div><b>Ticket:</b> <span style="color:${numColor}">R$ ${formatBRL(d.avg_price_prev)}</span> ${ic('next', 12, 'margin-top:-2px')} <span style="color:${numColor}">R$ ${formatBRL(d.avg_price_last)}</span></div>`;
+                                            html += `<div><b>Qtd:</b> <span style="color:${numColor}">${fmtVol(d.vol_prev)}</span> ${ic('next', 12, 'margin-top:-2px')} <span style="color:${numColor}">${fmtVol(d.vol_last)}</span></div>`;
                                         }
                                         return html;
                                     });
@@ -1362,7 +1362,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                     <label class="flex items-center gap-2 py-1 hover:bg-blue-50 cursor-pointer px-2 rounded font-medium border-b mb-1 pb-2">
                         <input type="checkbox" id="catFilterAll" ${allSelected ? 'checked' : ''}
                                onchange="toggleAllCategories(this.checked)">
-                        <span>📋</span><span class="text-sm">Todas</span>
+                        <span style="display:flex;">${ic('list', 16)}</span><span class="text-sm">Todas</span>
                     </label>
                 ` + availableCats.map(c => `
                     <label class="flex items-center gap-2 py-1 hover:bg-gray-100 cursor-pointer px-2 rounded">
@@ -1627,7 +1627,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                     dailyCatContainer.innerHTML = `
                         <label class="flex items-center gap-2 py-1 hover:bg-blue-50 cursor-pointer px-2 rounded font-medium border-b mb-1 pb-2">
                             <input type="checkbox" id="dailyCatFilterAll" ${allSel?'checked':''} onchange="toggleAllDailyCategories(this.checked)">
-                            <span>📋</span><span class="text-sm">Todas</span>
+                            <span style="display:flex;">${ic('list', 16)}</span><span class="text-sm">Todas</span>
                         </label>
                     ` + availableCats.map(c=>`
                         <label class="flex items-center gap-2 py-1 hover:bg-gray-100 cursor-pointer px-2 rounded">

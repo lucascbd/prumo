@@ -102,35 +102,35 @@
                 <!-- Menu Principal -->
                 <div id="sidebarMenu">
                     <button class="sidebar-menu-item" onclick="openSidebarPanel('notifications')">
-                        <span class="icon">🔔</span>
+                        <span class="icon"><i data-ic="bell" data-s="20"></i></span>
                         <span>Notificações</span>
                     </button>
                     <button class="sidebar-menu-item" onclick="openSidebarPanel('recurring')">
-                        <span class="icon">🔁</span>
+                        <span class="icon"><i data-ic="repeat" data-s="20"></i></span>
                         <span>Recorrentes</span>
                     </button>
                     <button class="sidebar-menu-item" onclick="openSidebarPanel('targets')">
-                        <span class="icon">🎯</span>
+                        <span class="icon"><i data-ic="target" data-s="20"></i></span>
                         <span>Targets</span>
                     </button>
                     <button class="sidebar-menu-item" onclick="openSidebarPanel('payments')">
-                        <span class="icon">💳</span>
+                        <span class="icon"><i data-ic="card" data-s="20"></i></span>
                         <span>Pagamento</span>
                     </button>
                     <button class="sidebar-menu-item" onclick="openSidebarPanel('categories')">
-                        <span class="icon">🛍️</span>
+                        <span class="icon"><i data-ic="bag" data-s="20"></i></span>
                         <span>Categorias</span>
                     </button>
                     <button class="sidebar-menu-item" onclick="openSidebarPanel('profiles')">
-                        <span class="icon">⚖️</span>
+                        <span class="icon"><i data-ic="balance" data-s="20"></i></span>
                         <span>Perfis</span>
                     </button>
                     <button class="sidebar-menu-item" id="sidebarUsersBtn" onclick="openSidebarPanel('users')">
-                        <span class="icon">👥</span>
+                        <span class="icon"><i data-ic="users" data-s="20"></i></span>
                         <span>Usuários</span>
                     </button>
                     <button class="sidebar-menu-item" onclick="toggleSidebar(); openAuditModal()">
-                        <span class="icon">🔍</span>
+                        <span class="icon"><i data-ic="search" data-s="20"></i></span>
                         <span>Auditar</span>
                     </button>
 
@@ -138,7 +138,7 @@
                     
                     <div class="theme-toggle" onclick="toggleDarkMode()">
                         <div class="theme-toggle-label">
-                            <span class="icon" style="font-size: 20px; width: 24px; text-align: center;">🎨</span>
+                            <span class="icon" style="width: 24px; text-align: center;"><i data-ic="palette" data-s="20"></i></span>
                             <span>Dark Mode</span>
                         </div>
                         <div id="darkModeToggle" class="toggle-switch"></div>
@@ -249,7 +249,7 @@
                     align-items: center;
                     gap: 2px;
                     min-width: 70px;
-                "><span style="font-size: 20px;">🏠</span><span>Início</span></button>
+                "><span style="display:flex;height:22px;align-items:center;"><i data-ic="home" data-s="22"></i></span><span>Início</span></button>
                 <button onclick="showTab('expenses', this)" id="tabExpenses" style="
                     background-color: transparent;
                     color: #5f6368;
@@ -264,7 +264,7 @@
                     align-items: center;
                     gap: 2px;
                     min-width: 70px;
-                "><span style="font-size: 20px;">💸</span><span>Despesas</span></button>
+                "><span style="display:flex;height:22px;align-items:center;"><i data-ic="expense" data-s="22"></i></span><span>Despesas</span></button>
                 <button onclick="showTab('openfinance', this)" id="tabOpenfinance" style="
                     background-color: transparent;
                     color: #5f6368;
@@ -279,7 +279,7 @@
                     align-items: center;
                     gap: 2px;
                     min-width: 70px;
-                "><span style="font-size: 20px;">🏦</span><span>Pluggy</span></button>
+                "><span style="display:flex;height:22px;align-items:center;"><i data-ic="bank" data-s="22"></i></span><span>Pluggy</span></button>
                 <button onclick="showTab('charts', this)" id="tabCharts" style="
                     background-color: transparent;
                     color: #5f6368;
@@ -294,7 +294,7 @@
                     align-items: center;
                     gap: 2px;
                     min-width: 70px;
-                "><span style="font-size: 20px;">📊</span><span>Gráficos</span></button>
+                "><span style="display:flex;height:22px;align-items:center;"><i data-ic="charts" data-s="22"></i></span><span>Gráficos</span></button>
                 <button onclick="showTab('inflation', this)" id="tabInflation" style="
                     background-color: transparent;
                     color: #5f6368;
@@ -309,7 +309,7 @@
                     align-items: center;
                     gap: 2px;
                     min-width: 70px;
-                "><span style="font-size: 20px;">📈</span><span>Inflação</span></button>
+                "><span style="display:flex;height:22px;align-items:center;"><i data-ic="inflation" data-s="22"></i></span><span>Inflação</span></button>
                 <button onclick="showTab('investments', this)" id="tabInvestments" style="
                     background-color: transparent;
                     color: #5f6368;
@@ -324,7 +324,7 @@
                     align-items: center;
                     gap: 2px;
                     min-width: 70px;
-                "><span style="font-size: 20px;">💰</span><span>Reservas</span></button>
+                "><span style="display:flex;height:22px;align-items:center;"><i data-ic="reserves" data-s="22"></i></span><span>Reservas</span></button>
                 <button onclick="showTab('income', this)" id="tabIncome" style="
                     background-color: transparent;
                     color: #5f6368;
@@ -339,7 +339,7 @@
                     align-items: center;
                     gap: 2px;
                     min-width: 70px;
-                "><span style="font-size: 20px;">📥</span><span>Receitas</span></button>
+                "><span style="display:flex;height:22px;align-items:center;"><i data-ic="income" data-s="22"></i></span><span>Receitas</span></button>
                 <button onclick="showTab('agent', this)" id="tabAgent" style="
                     background-color: transparent;
                     color: #5f6368;
@@ -354,7 +354,7 @@
                     align-items: center;
                     gap: 2px;
                     min-width: 70px;
-                "><span style="font-size: 20px;">🤖</span><span>Agente</span></button>
+                "><span style="display:flex;height:22px;align-items:center;"><i data-ic="agent" data-s="22"></i></span><span>Agente</span></button>
                 <div style="min-width: 8px; flex-shrink: 0;">&nbsp;</div>
             </div>
         </div>
@@ -365,7 +365,7 @@
                 <div class="mb-4 flex items-end gap-2" style="flex-wrap:nowrap;">
                     <div style="flex-shrink:0;">
                         <label class="block text-xs font-medium mb-1" style="color:#5f6368;">Mês</label>
-                        <div class="ms-wrap"><button type="button" class="ms-btn" onclick="stepMonth('homeMonthFilter',-1)" ontouchstart="event.preventDefault();stepMonth('homeMonthFilter',-1);">❮</button><select id="homeMonthFilter" onchange="loadDashboardData()" class="filter-h border rounded-lg px-2 text-sm ms-select"></select><button type="button" class="ms-btn" onclick="stepMonth('homeMonthFilter',1)" ontouchstart="event.preventDefault();stepMonth('homeMonthFilter',1);">❯</button></div>
+                        <div class="ms-wrap"><button type="button" class="ms-btn" onclick="stepMonth('homeMonthFilter',-1)" ontouchstart="event.preventDefault();stepMonth('homeMonthFilter',-1);"><i data-ic="chevL" data-s="14"></i></button><select id="homeMonthFilter" onchange="loadDashboardData()" class="filter-h border rounded-lg px-2 text-sm ms-select"></select><button type="button" class="ms-btn" onclick="stepMonth('homeMonthFilter',1)" ontouchstart="event.preventDefault();stepMonth('homeMonthFilter',1);"><i data-ic="chevR" data-s="14"></i></button></div>
                     </div>
                     <div style="flex:1;"></div>
                     <div style="min-width:0;flex-shrink:1;overflow-x:clip;">
@@ -387,7 +387,7 @@
                 <div id="sharedExpensesSection" class="hidden">
                     <div class="flex items-center gap-2 my-6">
                         <div style="flex:1;height:1px;background:#dadce0;"></div>
-                        <span class="text-sm font-semibold text-gray-500 px-2 whitespace-nowrap">🤝 Despesas compartilhadas</span>
+                        <span class="text-sm font-semibold text-gray-500 px-2 whitespace-nowrap"><i data-ic="shared" data-s="16" style="margin-right:4px;margin-top:-2px"></i>Despesas compartilhadas</span>
                         <div style="flex:1;height:1px;background:#dadce0;"></div>
                     </div>
                     <div class="bg-white rounded-lg shadow px-6 py-4 mb-6">
@@ -403,7 +403,7 @@
                 <div class="mb-2 flex items-end gap-2" style="flex-wrap:nowrap;">
                     <div style="flex-shrink:0;">
                         <label class="block text-xs font-medium mb-1" style="color:#5f6368;">Mês</label>
-                        <div class="ms-wrap"><button type="button" class="ms-btn" onclick="stepMonth('expenseMonthFilter',-1)" ontouchstart="event.preventDefault();stepMonth('expenseMonthFilter',-1);">❮</button><select id="expenseMonthFilter" onchange="updateExpenseFilters()" class="filter-h border rounded-lg px-2 text-sm ms-select"></select><button type="button" class="ms-btn" onclick="stepMonth('expenseMonthFilter',1)" ontouchstart="event.preventDefault();stepMonth('expenseMonthFilter',1);">❯</button></div>
+                        <div class="ms-wrap"><button type="button" class="ms-btn" onclick="stepMonth('expenseMonthFilter',-1)" ontouchstart="event.preventDefault();stepMonth('expenseMonthFilter',-1);"><i data-ic="chevL" data-s="14"></i></button><select id="expenseMonthFilter" onchange="updateExpenseFilters()" class="filter-h border rounded-lg px-2 text-sm ms-select"></select><button type="button" class="ms-btn" onclick="stepMonth('expenseMonthFilter',1)" ontouchstart="event.preventDefault();stepMonth('expenseMonthFilter',1);"><i data-ic="chevR" data-s="14"></i></button></div>
                     </div>
                     <div style="flex:1;min-width:0;">
                         <label class="block text-xs font-medium mb-1" style="color:#5f6368;">Buscar</label>
@@ -434,7 +434,7 @@
                     <div class="flex gap-2 mb-3" style="flex-wrap: nowrap;">
                         <div style="flex:1;min-width:0;">
                             <label class="block text-xs font-medium mb-1" style="color:#5f6368;">Mês</label>
-                            <div class="ms-wrap"><button type="button" class="ms-btn" onclick="stepMonth('pieChartMonths',-1)" ontouchstart="event.preventDefault();stepMonth('pieChartMonths',-1);">❮</button><select id="pieChartMonths" onchange="updatePieChartFilters()" class="filter-h border rounded-lg px-2 text-sm ms-select"></select><button type="button" class="ms-btn" onclick="stepMonth('pieChartMonths',1)" ontouchstart="event.preventDefault();stepMonth('pieChartMonths',1);">❯</button></div>
+                            <div class="ms-wrap"><button type="button" class="ms-btn" onclick="stepMonth('pieChartMonths',-1)" ontouchstart="event.preventDefault();stepMonth('pieChartMonths',-1);"><i data-ic="chevL" data-s="14"></i></button><select id="pieChartMonths" onchange="updatePieChartFilters()" class="filter-h border rounded-lg px-2 text-sm ms-select"></select><button type="button" class="ms-btn" onclick="stepMonth('pieChartMonths',1)" ontouchstart="event.preventDefault();stepMonth('pieChartMonths',1);"><i data-ic="chevR" data-s="14"></i></button></div>
                         </div>
                         <div style="flex: 1; min-width: 0;">
                             <label class="block text-xs font-medium mb-1" style="color:#5f6368;">Despesas</label>
@@ -592,7 +592,7 @@
                     <div class="mb-3 flex items-center justify-between">
                         <h3 class="text-lg md:text-xl font-bold">Minha inflação × IPCA Índice Geral</h3>
                         <button id="ipcaIngestBtn" onclick="triggerIpcaIngest()" style="display:none;align-items:center;justify-content:center;background:#f1f3f4;border:none;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer;flex-shrink:0;">
-                            <span id="ipcaIngestIcon">🔄</span>
+                            <span id="ipcaIngestIcon" style="display:flex;"><i data-ic="refresh" data-s="18"></i></span>
                         </button>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3 md:p-6">
@@ -668,29 +668,29 @@
                 <div class="mb-2 flex items-end gap-2" style="flex-wrap:nowrap;">
                     <div style="flex-shrink:0;">
                         <label class="block text-xs font-medium mb-1" style="color:#5f6368;">Mês</label>
-                        <div class="ms-wrap"><button type="button" class="ms-btn" onclick="stepMonth('incomeMonthFilter',-1);loadIncome();" ontouchstart="event.preventDefault();stepMonth('incomeMonthFilter',-1);loadIncome();">❮</button><select id="incomeMonthFilter" onchange="loadIncome()" class="filter-h border rounded-lg px-2 text-sm ms-select"></select><button type="button" class="ms-btn" onclick="stepMonth('incomeMonthFilter',1);loadIncome();" ontouchstart="event.preventDefault();stepMonth('incomeMonthFilter',1);loadIncome();">❯</button></div>
+                        <div class="ms-wrap"><button type="button" class="ms-btn" onclick="stepMonth('incomeMonthFilter',-1);loadIncome();" ontouchstart="event.preventDefault();stepMonth('incomeMonthFilter',-1);loadIncome();"><i data-ic="chevL" data-s="14"></i></button><select id="incomeMonthFilter" onchange="loadIncome()" class="filter-h border rounded-lg px-2 text-sm ms-select"></select><button type="button" class="ms-btn" onclick="stepMonth('incomeMonthFilter',1);loadIncome();" ontouchstart="event.preventDefault();stepMonth('incomeMonthFilter',1);loadIncome();"><i data-ic="chevR" data-s="14"></i></button></div>
                     </div>
                     <div style="flex:1;min-width:0;">
                         <label class="block text-xs font-medium mb-1" style="color:#5f6368;">Buscar</label>
                         <input type="search" id="incomeSearch" placeholder="Descrição..." oninput="loadIncome()" class="filter-h w-full px-3 border rounded-lg text-sm">
                     </div>
                     <div style="flex-shrink:0;padding-bottom:1px;">
-                        <button onclick="showIncomeModal()" style="background:#1a73e8;color:white;border:none;border-radius:10px;padding:7px 12px;font-size:16px;cursor:pointer;">📥</button>
+                        <button onclick="showIncomeModal()" style="background:#1a73e8;color:white;border:none;border-radius:10px;padding:7px 12px;font-size:16px;cursor:pointer;display:flex;align-items:center;"><i data-ic="income" data-s="20"></i></button>
                     </div>
                 </div>
 
                 <!-- Totalizador -->
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">
                     <div class="bg-white rounded-lg shadow p-3">
-                        <p class="text-xs" style="color:#5f6368;">📥 Receitas</p>
+                        <p class="text-xs" style="color:#5f6368;"><i data-ic="income" data-s="14" style="margin-top:-2px"></i> Receitas</p>
                         <p id="incomeSumIncome" class="font-bold mt-1" style="font-size:0.95rem;color:#34a853 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">0,00</p>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3">
-                        <p class="text-xs" style="color:#5f6368;">💸 Despesas</p>
+                        <p class="text-xs" style="color:#5f6368;"><i data-ic="expense" data-s="14" style="margin-top:-2px"></i> Despesas</p>
                         <p id="incomeSumExpenses" class="font-bold mt-1" style="font-size:0.95rem;color:#ea4335 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">0,00</p>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3">
-                        <p class="text-xs" style="color:#5f6368;">🏦 Saldo</p>
+                        <p class="text-xs" style="color:#5f6368;"><i data-ic="wallet" data-s="14" style="margin-top:-2px"></i> Saldo</p>
                         <p id="incomeSumBalance" class="font-bold mt-1" style="font-size:0.95rem;color:#34a853 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">0,00</p>
                     </div>
                 </div>
@@ -709,7 +709,7 @@
                     <!-- Messages -->
                     <div id="agentMessages" style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
                         <div style="text-align:center; padding: 24px 0 8px;">
-                            <span style="font-size: 40px;">🤖</span>
+                            <i data-ic="agent" data-s="40"></i>
                             <p style="font-size: 14px; color: #5f6368; margin-top: 8px;">Olá! Posso analisar suas despesas,<br>receitas e metas. O que quer saber?</p>
                         </div>
                     </div>
@@ -732,7 +732,7 @@
             <div id="openfinanceTab" class="tab-content hidden">
                 <div class="bg-white rounded-lg shadow p-4 mb-4" id="ofAccountsCard">
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                        <span class="font-semibold text-sm">🏦 Contas conectadas</span>
+                        <span class="font-semibold text-sm"><i data-ic="bank" data-s="16" style="margin-top:-2px"></i> Contas conectadas</span>
                         <button onclick="ofConnect()" id="ofConnectBtn"
                             style="background:#1a73e8;color:#fff;border:none;border-radius:16px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer;">
                             + Conectar banco
@@ -758,7 +758,7 @@
                             <label class="block text-xs font-medium mb-1" style="color:#5f6368;">Até</label>
                             <input type="date" id="ofDateTo" onchange="ofLoadTransactions()" class="filter-h border rounded-lg px-2 text-sm" style="width:100%;">
                         </div>
-                        <button onclick="ofLoadTransactions()" style="height:38px;background:#1a73e8;color:#fff;border:none;border-radius:8px;padding:0 12px;font-size:13px;cursor:pointer;flex-shrink:0;">↺</button>
+                        <button onclick="ofLoadTransactions()" style="height:38px;background:#1a73e8;color:#fff;border:none;border-radius:8px;padding:0 12px;font-size:13px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;"><i data-ic="refresh" data-s="16"></i></button>
                     </div>
                 </div>
                 <div id="ofTransactionsList"></div>
@@ -780,7 +780,7 @@
             <div class="flex justify-between items-center">
                 <div class="flex items-center gap-3">
                     <div style="width: 40px; height: 40px; background: #d2e3fc; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                        <span style="font-size: 1.1rem;">🔔</span>
+                        <i data-ic="bell" data-s="20"></i>
                     </div>
                     <div>
                         <h2 style="font-size: 1.25rem; font-weight: 500; color: #202124;">Notificações</h2>
@@ -788,7 +788,7 @@
                     </div>
                 </div>
                 <button onclick="closeNotificationSettings()" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; border: none; cursor: pointer;">
-                    <span style="font-size: 1.5rem; color: #5f6368;">✕</span>
+                    <span style="display:flex;color: #5f6368;"><i data-ic="close" data-s="22"></i></span>
                 </button>
             </div>
         </div>
@@ -916,7 +916,7 @@
         "
         title="Nova Despesa (segure para mover)"
     >
-        <span style="font-size: 28px;">💸</span>
+        <i data-ic="expense" data-s="28"></i>
     </button>
 
 

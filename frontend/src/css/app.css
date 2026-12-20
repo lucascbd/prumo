@@ -1489,3 +1489,8 @@
         .dark-mode #modalContainer button[style*="border-bottom:1px solid #dadce0"] {
             border-bottom-color: #5f6368 !important;
         }
+        /* Ícones Hugeicons no círculo do header dos modais (dark) */
+        .dark-mode #modalContainer [style*="background: #d2e3fc"] > span,
+        .dark-mode #modalContainer [style*="background:#d2e3fc"] > span {
+            color: #e8eaed !important;
+        }

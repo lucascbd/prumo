@@ -149,7 +149,7 @@
             const pmHtml = (paymentMethods || []).filter(pm => pm.user_id === window._myUserId).map(pm => {
                 const img = pm.icon_path
                     ? `<img src="${pm.icon_path}" style="width:26px;height:26px;object-fit:contain;">`
-                    : `<span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};font-size:12px;">💳</span>`;
+                    : `<span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};color:#fff;">${ic('card', 17)}</span>`;
                 return `<label class="flex flex-col items-center gap-1 cursor-pointer tgt-pm-label" onclick="event.stopPropagation();selectAuditPm(${pm.id})">
                     <div class="pm-option" id="audit_pm_${pm.id}" data-pm-id="${pm.id}"
                          style="width:44px;height:44px;border-radius:12px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;background:${isDark?'#3c4043':'#f8f9fa'};box-shadow:none;transition:.15s;">
@@ -170,13 +170,13 @@
                             border-radius:28px 28px 0 0;display:flex;align-items:center;gap:12px;">
                   <div style="width:40px;height:40px;background:#d2e3fc;
                               border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <span style="font-size:1.1rem;">🔍</span>
+                    <span style="display:flex;color:#1a73e8;">${ic('search', 20)}</span>
                   </div>
                   <h2 style="flex:1;font-size:1.1rem;font-weight:500;color:#202124;">Auditar extrato</h2>
                   <button onclick="closeModal()"
                     style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
                            justify-content:center;background:transparent;border:none;cursor:pointer;">
-                    <span style="font-size:1.5rem;color:${sub};">✕</span>
+                    <span style="display:flex;color:${sub};">${ic('close', 22)}</span>
                   </button>
                 </div>
 
@@ -189,7 +189,7 @@
                     ondrop="auditHandleDrop(event)"
                     style="border:2px dashed ${border};border-radius:12px;padding:28px 20px;
                            text-align:center;cursor:pointer;transition:.15s;margin-bottom:20px;">
-                    <div style="font-size:2.2rem;margin-bottom:6px;">📂</div>
+                    <div style="margin-bottom:6px;color:#1a73e8;">${ic('folderOpen', 36)}</div>
                     <div style="font-size:0.9rem;font-weight:500;color:${txt};margin-bottom:3px;">
                       Clique ou arraste o arquivo</div>
                     <div style="font-size:0.78rem;color:${sub};">.csv (cartão) · .ofx (conta corrente) · .xlsx (cartão)</div>
@@ -203,7 +203,7 @@
                   <div id="auditCsvMapping" style="display:none;margin-bottom:20px;
                        border:1px solid ${border};border-radius:10px;padding:14px;">
                     <div style="font-size:0.82rem;font-weight:600;color:${txt};margin-bottom:12px;">
-                      📋 Colunas do CSV</div>
+                      ${ic('list', 14, 'margin-top:-2px')} Colunas do CSV</div>
                     <div style="display:grid;gap:10px;">
                       <div style="display:grid;grid-template-columns:100px 1fr;align-items:center;gap:8px;">
                         <label style="font-size:0.8rem;color:${sub};">Data</label>
@@ -245,11 +245,11 @@
                     <div style="font-size:0.82rem;font-weight:500;color:${sub};margin-bottom:10px;">
                       Mês de referência:</div>
                     <div class="ms-wrap" style="width:100%;">
-                      <button type="button" class="ms-btn" onclick="stepMonth('auditMonthSelect',1);window._auditMonth=document.getElementById('auditMonthSelect').value;_auditCheckReady()">❮</button>
+                      <button type="button" class="ms-btn" onclick="stepMonth('auditMonthSelect',1);window._auditMonth=document.getElementById('auditMonthSelect').value;_auditCheckReady()">${ic('chevL', 14)}</button>
                       <select id="auditMonthSelect" class="ms-select"
                         onchange="window._auditMonth=this.value;_auditCheckReady()"
                         style="flex:1;text-align:center;"></select>
-                      <button type="button" class="ms-btn" onclick="stepMonth('auditMonthSelect',-1);window._auditMonth=document.getElementById('auditMonthSelect').value;_auditCheckReady()">❯</button>
+                      <button type="button" class="ms-btn" onclick="stepMonth('auditMonthSelect',-1);window._auditMonth=document.getElementById('auditMonthSelect').value;_auditCheckReady()">${ic('chevR', 14)}</button>
                     </div>
                   </div>
 
@@ -263,13 +263,13 @@
                     style="width:100%;margin-top:10px;padding:11px;border:1px solid #ccc;
                            border-radius:10px;font-size:0.9rem;font-weight:500;cursor:not-allowed;
                            background:transparent;color:#ccc;transition:.15s;">
-                    📊 Exportar Excel do mês
+                    ${ic('xls', 16, 'margin-top:-2px')} Exportar Excel do mês
                   </button>
                 </div>
 
                 <!-- Step 2: Loading -->
                 <div id="auditStep2" style="display:none;padding:48px 20px;text-align:center;">
-                  <div style="font-size:2.5rem;margin-bottom:12px;">⏳</div>
+                  <div style="margin-bottom:12px;color:#1a73e8;">${ic('hourglass', 40)}</div>
                   <div style="font-size:0.9rem;color:${sub};">
                     Analisando e comparando com a base...</div>
                 </div>
@@ -286,25 +286,25 @@
                       style="flex:1;padding:11px 4px;border:none;background:none;cursor:pointer;
                              font-size:0.8rem;font-weight:600;color:#34a853;
                              border-bottom:3px solid #34a853;">
-                      ✅ Matched <span id="auditCntMatched"></span>
+                      ${ic('ok', 14, 'margin-top:-2px')} Matched <span id="auditCntMatched"></span>
                     </button>
                     <button id="auditTabBtnAmbiguous" onclick="showAuditTab('ambiguous')"
                       style="flex:1;padding:11px 4px;border:none;background:none;cursor:pointer;
                              font-size:0.8rem;font-weight:600;color:${sub};
                              border-bottom:3px solid transparent;">
-                      ⚠️ Ambíguo <span id="auditCntAmbiguous"></span>
+                      ${ic('warn', 14, 'margin-top:-2px')} Ambíguo <span id="auditCntAmbiguous"></span>
                     </button>
                     <button id="auditTabBtnUnmatched" onclick="showAuditTab('unmatched')"
                       style="flex:1;padding:11px 4px;border:none;background:none;cursor:pointer;
                              font-size:0.8rem;font-weight:600;color:${sub};
                              border-bottom:3px solid transparent;">
-                      ❌ Não encontrado <span id="auditCntUnmatched"></span>
+                      ${ic('err', 14, 'margin-top:-2px')} Não encontrado <span id="auditCntUnmatched"></span>
                     </button>
                     <button id="auditTabBtnSurplus" onclick="showAuditTab('surplus')"
                       style="flex:1;padding:11px 4px;border:none;background:none;cursor:pointer;
                              font-size:0.8rem;font-weight:600;color:${sub};
                              border-bottom:3px solid transparent;">
-                      🔵 Excedente <span id="auditCntSurplus"></span>
+                      ${ic('info', 14, 'margin-top:-2px')} Excedente <span id="auditCntSurplus"></span>
                     </button>
                   </div>
 
@@ -374,7 +374,7 @@
             const file = input.files[0];
             if (!file) return;
             window._auditFile = file;
-            document.getElementById('auditFileName').textContent = `📄 ${file.name}`;
+            { const _fn = document.getElementById('auditFileName'); _fn.innerHTML = ic('file', 14, 'margin-top:-2px') + ' '; _fn.append(file.name); }
             document.getElementById('auditDropZone').style.borderColor = '#1a73e8';
             const fname = file.name.toLowerCase();
             const isCsv = fname.endsWith('.csv');
@@ -423,7 +423,7 @@
             const file = event.dataTransfer.files[0];
             if (!file) return;
             window._auditFile = file;
-            document.getElementById('auditFileName').textContent = `📄 ${file.name}`;
+            { const _fn = document.getElementById('auditFileName'); _fn.innerHTML = ic('file', 14, 'margin-top:-2px') + ' '; _fn.append(file.name); }
             document.getElementById('auditDropZone').style.borderColor = '#1a73e8';
             try {
                 const dt = new DataTransfer();
@@ -508,13 +508,13 @@
 
                 const s = window._auditData.stats;
                 document.getElementById('auditStats').innerHTML =
-                    `<span>📄 Lidos: <b>${s.parsed ?? s.total}</b></span>` +
-                    `<span style="color:#34a853;">✅ ${s.matched} matched</span>` +
-                    `<span style="color:#f9ab00;">⚠️ ${s.ambiguous} ambíguo</span>` +
-                    `<span style="color:#ea4335;">❌ ${s.unmatched} não encontrado</span>` +
-                    (s.surplus ? `<span style="color:#1a73e8;">🔵 ${s.surplus} excedente</span>` : '') +
-                    (s.micro ? `<span style="color:#9aa0a6;">🔧 ${s.micro} micro-ajustes</span>` : '') +
-                    (s.silent ? `<span style="color:#9aa0a6;">🔇 ${s.silent} filtrados</span>` : '');
+                    `<span>${ic('file', 13, 'margin-top:-2px')} Lidos: <b>${s.parsed ?? s.total}</b></span>` +
+                    `<span style="color:#34a853;">${ic('ok', 13, 'margin-top:-2px')} ${s.matched} matched</span>` +
+                    `<span style="color:#f9ab00;">${ic('warn', 13, 'margin-top:-2px')} ${s.ambiguous} ambíguo</span>` +
+                    `<span style="color:#ea4335;">${ic('err', 13, 'margin-top:-2px')} ${s.unmatched} não encontrado</span>` +
+                    (s.surplus ? `<span style="color:#1a73e8;">${ic('info', 13, 'margin-top:-2px')} ${s.surplus} excedente</span>` : '') +
+                    (s.micro ? `<span style="color:#9aa0a6;">${ic('wrench', 13, 'margin-top:-2px')} ${s.micro} micro-ajustes</span>` : '') +
+                    (s.silent ? `<span style="color:#9aa0a6;">${ic('mute', 13, 'margin-top:-2px')} ${s.silent} filtrados</span>` : '');
 
                 _auditUpdateCounts();
 
@@ -539,7 +539,7 @@
 
             const btn = document.getElementById('auditExportBtn');
             const origText = btn ? btn.textContent : '';
-            if (btn) { btn.textContent = '⏳ Gerando...'; btn.disabled = true; }
+            if (btn) { btn.innerHTML = ic('hourglass', 16, 'margin-top:-2px') + ' Gerando...'; btn.disabled = true; }
 
             try {
                 const token = localStorage.getItem('token');
@@ -632,12 +632,12 @@
                       <span style="margin-left:6px;">${item.file.description}</span>${parc}
                     </div>
                     <div style="font-size:0.75rem;color:${sub};margin-top:2px;">
-                      ➔ ${item.expense?.description || '?'} · ${item.reason}
+                      ${ic('next', 12, 'margin-top:-2px')} ${item.expense?.description || '?'} · ${item.reason}
                     </div>
                   </div>
                   <div style="font-size:0.88rem;font-weight:600;white-space:nowrap;">
                     ${_afmt(item.file.amount)}</div>
-                  <span style="font-size:1rem;">✅</span>
+                  <span style="display:flex;color:#34a853;">${ic('ok', 16)}</span>
                 </div>`;
             }).join('');
         }
@@ -646,7 +646,7 @@
         function _auditRenderSurplus(items) {
             if (!items.length)
                 return `<div style="padding:32px;text-align:center;color:#9aa0a6;">
-                         🎉 Nenhuma despesa excedente encontrada</div>`;
+                         ${ic('party', 16, 'margin-top:-2px')} Nenhuma despesa excedente encontrada</div>`;
             const isDark = document.body.classList.contains('dark-mode');
             const border = isDark ? '#3c4043' : '#f0f0f0';
             const sub    = isDark ? '#9aa0a6' : '#5f6368';
@@ -730,7 +730,7 @@
                        <input type="radio" name="ambig_${idx}" value="none"
                               style="accent-color:#ea4335;flex-shrink:0;">
                        <span style="font-size:0.8rem;color:${sub};">
-                         Nenhum desses ➔ mover para ❌</span>
+                         Nenhum desses ${ic('next', 12, 'margin-top:-2px')} mover para ${ic('err', 12, 'margin-top:-2px')}</span>
                      </label>`;
 
                 return `
@@ -794,7 +794,7 @@
 
             if (!items.length && (!micro || !micro.length))
                 return `<div style="padding:32px;text-align:center;color:#9aa0a6;">
-                         🎉 Todos os lançamentos foram encontrados!</div>`;
+                         ${ic('party', 16, 'margin-top:-2px')} Todos os lançamentos foram encontrados!</div>`;
 
             const selStyle = `flex:1;min-width:100px;padding:5px 8px;border:1px solid ${border};
                               border-radius:8px;font-size:0.8rem;background:${selBg};color:${txt};`;
@@ -804,7 +804,7 @@
             <div id="auditBulkBar" style="padding:12px 20px;background:${isDark?'#2d3748':'#f0f7ff'};
                  border-bottom:2px solid ${isDark?'#4a5568':'#c3dafe'};">
               <div style="font-size:0.78rem;font-weight:600;color:${isDark?'#8ab4f8':'#1a73e8'};
-                           margin-bottom:8px;">⚡ Aplicar a todos (${items.length} itens)</div>
+                           margin-bottom:8px;">${ic('flash', 14, 'margin-top:-2px')} Aplicar a todos (${items.length} itens)</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                 <select id="bulk_cat" onchange="_auditBulkCheck()"
                   style="${selStyle}">
@@ -875,7 +875,7 @@
                               align-items:flex-start;gap:10px;margin-bottom:9px;">
                     <div style="flex:1;min-width:0;">
                       <span style="font-size:0.85rem;font-weight:600;color:${txt};">
-                        🔧 Micro-ajustes (${micro.length} itens)</span>
+                        ${ic('wrench', 14, 'margin-top:-2px')} Micro-ajustes (${micro.length} itens)</span>
                       <div style="font-size:0.73rem;color:${sub};margin-top:3px;
                                   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                         ${details}</div>
@@ -969,14 +969,14 @@
                     if (!res.ok) throw new Error();
                     const el = document.getElementById(`unmatch_${idx}`);
                     if (el) el.innerHTML = `<div style="padding:6px 0;color:#34a853;font-size:0.83rem;">
-                        ✅ ${f.description} — adicionado!</div>`;
+                        ${ic('ok', 14, 'margin-top:-2px')} ${f.description} — adicionado!</div>`;
                     ok++;
                 } catch { fail++; }
             }
             invalidateCache();
             const bar = document.getElementById('auditBulkBar');
             if (bar) bar.innerHTML = `<div style="padding:4px 0;font-size:0.83rem;color:#34a853;font-weight:600;">
-                ✅ ${ok} adicionado(s)${fail ? ` · ⚠️ ${fail} erro(s)` : ''}</div>`;
+                ${ic('ok', 14, 'margin-top:-2px')} ${ok} adicionado(s)${fail ? ` · ${ic('warn', 14, 'margin-top:-2px')} ${fail} erro(s)` : ''}</div>`;
         }
 
         window._auditAdd = async function _auditAdd(idx) {
@@ -1019,7 +1019,7 @@
                 if (!res.ok) throw new Error((await res.json().catch(()=>({}))).detail || 'Erro');
                 const el = document.getElementById(`unmatch_${idx}`);
                 if (el) el.innerHTML = `<div style="padding:6px 0;color:#34a853;font-size:0.83rem;">
-                    ✅ ${f.description} — adicionado!</div>`;
+                    ${ic('ok', 14, 'margin-top:-2px')} ${f.description} — adicionado!</div>`;
                 invalidateCache();
             } catch(e) { alert(e.message || 'Erro ao adicionar'); }
         }
@@ -1055,7 +1055,7 @@
                 if (!res.ok) throw new Error((await res.json().catch(()=>({}))).detail || 'Erro');
                 const el = document.getElementById('auditMicroBlock');
                 if (el) el.innerHTML = `<div style="padding:6px 0;color:#34a853;font-size:0.83rem;">
-                    ✅ Micro-ajustes adicionados!</div>`;
+                    ${ic('ok', 14, 'margin-top:-2px')} Micro-ajustes adicionados!</div>`;
                 invalidateCache();
             } catch(e) { alert(e.message || 'Erro'); }
         }

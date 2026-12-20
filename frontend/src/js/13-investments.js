@@ -24,7 +24,7 @@
         };
         const _invIcon = (path, size = 28) => path
             ? `<img src="${_invEsc(path)}" style="width:${size}px;height:${size}px;object-fit:contain;flex-shrink:0;">`
-            : `<span style="width:${size}px;height:${size}px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#e8f0fe;font-size:${Math.round(size*0.55)}px;flex-shrink:0;">🏦</span>`;
+            : `<span style="width:${size}px;height:${size}px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#e8f0fe;color:#1a73e8;flex-shrink:0;">${ic('bank', Math.round(size*0.6))}</span>`;
 
         async function loadInvestments() {
             const el = document.getElementById('investmentsContent');
@@ -66,13 +66,13 @@
 
             const selicInfo = d.selic_last_date
                 ? `Selic ${fmtPct(d.selic_last_annual)}% a.a. · ${_invDate(d.selic_last_date)}`
-                : `<span style="color:${t.red};">⚠ Selic diária ainda não carregada — rendimentos aparecerão após a próxima ingestão.</span>`;
+                : `<span style="color:${t.red};">${ic('warn', 14, 'margin-top:-2px')} Selic diária ainda não carregada — rendimentos aparecerão após a próxima ingestão.</span>`;
 
             // Atualização manual da Selic (admin), no mesmo formato do botão do IPCA na aba Inflação
             const selicBtn = typeof user !== 'undefined' && user?.is_admin ? `
                         <button id="selicIngestBtn" onclick="triggerSelicIngest()" title="Atualizar Selic"
                             style="display:flex;align-items:center;justify-content:center;background:#f1f3f4;border:none;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer;flex-shrink:0;">
-                            <span id="selicIngestIcon">🔄</span>
+                            <span id="selicIngestIcon" style="display:flex;">${ic('refresh', 18)}</span>
                         </button>` : '';
             const header = `
                 <div class="mb-3 flex items-center gap-2" style="justify-content:space-between;">
@@ -84,29 +84,29 @@
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
                     <div class="bg-white rounded-lg shadow p-3">
-                        <p class="text-xs" style="color:${t.sub};">💵 Aplicado</p>
+                        <p class="text-xs" style="color:${t.sub};">${ic('money', 14, 'margin-top:-2px')} Aplicado</p>
                         <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${formatBRL(totalApplied)}</p>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3">
-                        <p class="text-xs" style="color:${t.sub};">📈 Líquido</p>
+                        <p class="text-xs" style="color:${t.sub};">${ic('growth', 14, 'margin-top:-2px')} Líquido</p>
                         <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${t.blue} !important;">${formatBRL(totalNet)}${netRate != null ? ` <span style="font-size:0.75rem;font-weight:500;color:${t.txt} !important;">(${fmtPct(netRate.rate, 1)}% a.a.)</span>` : ''}</p>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3" onclick="_invToggleSelicMode()" style="cursor:pointer;user-select:none;position:relative;padding-right:20px;">
                         ${dots(2, selicNow ? 1 : 0)}
-                        <p class="text-xs" style="color:${t.sub};">📊 Juro real a.a.</p>
+                        <p class="text-xs" style="color:${t.sub};">${ic('percent', 14, 'margin-top:-2px')} Juro real a.a.</p>
                         <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;${selicVs != null ? `color:${selicVs >= 0 ? t.green : t.red} !important;` : ''}">${selicVs != null ? `${fmtPct(selicVs, 1)}%` : '—'} <span style="font-size:0.7rem;font-weight:500;color:${t.sub} !important;">${selicNow ? 'atual' : 'histórico'}</span></p>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3" onclick="_invCycleNetMode()" style="cursor:pointer;user-select:none;position:relative;padding-right:20px;">
                         ${dots(_INV_NET_MODES.length, window._inv.netMode)}
-                        <p class="text-xs" style="color:${t.sub};">🎯 Rend. líquido real a.a.</p>
+                        <p class="text-xs" style="color:${t.sub};">${ic('target', 14, 'margin-top:-2px')} Rend. líquido real a.a.</p>
                         <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;${netVs ? `color:${netVs.real >= 0 ? t.green : t.red} !important;` : ''}">${netVs ? `${fmtPct(netVs.real, 1)}%` : '—'} <span style="font-size:0.7rem;font-weight:500;color:${t.sub} !important;">${netMode.label}</span></p>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3">
-                        <p class="text-xs" style="color:${t.sub};">⚖️ Ganho líquido real</p>
+                        <p class="text-xs" style="color:${t.sub};">${ic('balance', 14, 'margin-top:-2px')} Ganho líquido real</p>
                         <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${netFlow ? `color:${netFlow.amount >= 0 ? t.green : t.red} !important;` : ''}">${netFlow ? Math.round(netFlow.amount).toLocaleString('pt-BR') : '—'}${netFlow && netFlow.rate != null ? ` <span style="font-size:0.75rem;font-weight:500;color:${t.txt} !important;">(${fmtPct(netFlow.rate, 1)}% a.a.)</span>` : ''}</p>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3">
-                        <p class="text-xs" style="color:${t.sub};">🟢 ${d.available_month ? _invMonthTitle(d.available_month) : 'Último mês'}</p>
+                        <p class="text-xs" style="color:${t.sub};">${ic('calendar', 14, 'margin-top:-2px')} ${d.available_month ? _invMonthTitle(d.available_month) : 'Último mês'}</p>
                         <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${d.available >= 0 ? t.green : t.red} !important;">${formatBRL(d.available)}${lastPct != null ? ` <span style="font-size:0.75rem;font-weight:500;color:${t.txt} !important;">(${fmtPct(lastPct, 2)}%)</span>` : ''}</p>
                     </div>
                 </div>`;
@@ -144,7 +144,7 @@
                         ${_invIcon(inst.institution_icon, 32)}
                         <p class="font-bold" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_invEsc(inst.institution)}</p>
                         <p class="font-bold" style="color:${t.blue} !important;white-space:nowrap;">${_invMoney(inst.net_value)}</p>
-                        <span style="color:${t.sub};font-size:12px;transition:transform .2s;transform:rotate(${open ? 90 : 0}deg);">❯</span>
+                        <span style="color:${t.sub};font-size:12px;transition:transform .2s;transform:rotate(${open ? 90 : 0}deg);">${ic('chevR', 14)}</span>
                     </div>
                     ${line(`Aplicado ${_invMoney(inst.applied)}`,
                            `${month ? _invMonthTitle(month) : 'Último mês'} ${signed(inst.available, _invMoney(inst.available))}`)}
@@ -182,8 +182,8 @@
                     <div style="text-align:right;flex-shrink:0;">
                         ${right}
                         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:2px;">
-                            <button onclick="showInvestmentModal(${a.id})" class="text-sm">✏️</button>
-                            <button onclick="deleteInvestment(${a.id})" class="text-sm">🗑️</button>
+                            <button onclick="showInvestmentModal(${a.id})" class="text-sm">${ic('edit', 16)}</button>
+                            <button onclick="deleteInvestment(${a.id})" class="text-sm">${ic('trash', 16)}</button>
                         </div>
                     </div>
                 </div>`;
@@ -192,7 +192,7 @@
             const group = (list, label, set, toggle) => !list.length ? '' : `
                 <div onclick="${toggle}(${si}, ${ii})" style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid ${t.border};cursor:pointer;">
                     <span class="text-xs font-medium" style="color:${t.sub};">${label} (${list.length})</span>
-                    <span style="color:${t.sub};font-size:12px;transition:transform .2s;transform:rotate(${set.has(key) ? 90 : 0}deg);">❯</span>
+                    <span style="color:${t.sub};font-size:12px;transition:transform .2s;transform:rotate(${set.has(key) ? 90 : 0}deg);">${ic('chevR', 14)}</span>
                 </div>
                 ${set.has(key) ? list.map(row).join('') : ''}`;
             const matured = inst.applications.filter(a => a.matured_date);
@@ -205,7 +205,7 @@
             const wds = inst.withdrawals.length ? `
                 <div onclick="_invToggleWithdrawals(${si}, ${ii})" style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid ${t.border};cursor:pointer;">
                     <span class="text-xs font-medium" style="color:${t.sub};">Resgates (${inst.withdrawals.length})</span>
-                    <span style="color:${t.sub};font-size:12px;transition:transform .2s;transform:rotate(${wdsOpen ? 90 : 0}deg);">❯</span>
+                    <span style="color:${t.sub};font-size:12px;transition:transform .2s;transform:rotate(${wdsOpen ? 90 : 0}deg);">${ic('chevR', 14)}</span>
                 </div>
                 ${!wdsOpen ? '' : inst.withdrawals.map(w => `
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid ${t.border};">
@@ -214,8 +214,8 @@
                             <p class="text-xs" style="color:${t.txt};">${ac('bruto')} ${_invMoney(w.gross)} ${ac('· IR')} ${_invMoney(w.ir)}${w.iof > 0.005 ? ` ${ac('· IOF')} ${_invMoney(w.iof)}` : ''}</p>
                         </div>
                         <div style="display:flex;gap:10px;flex-shrink:0;">
-                            <button onclick="showInvestmentWithdrawalModal(${si}, ${ii}, ${w.id})" class="text-sm">✏️</button>
-                            <button onclick="deleteInvestmentWithdrawal(${w.id})" class="text-sm">🗑️</button>
+                            <button onclick="showInvestmentWithdrawalModal(${si}, ${ii}, ${w.id})" class="text-sm">${ic('edit', 16)}</button>
+                            <button onclick="deleteInvestmentWithdrawal(${w.id})" class="text-sm">${ic('trash', 16)}</button>
                         </div>
                     </div>`).join('')}` : '';
 
@@ -263,8 +263,8 @@
                 if (i) {
                     i.style.animation = '';
                     i.style.display = 'inline-block';
-                    i.textContent = ok ? '✅' : '❌';
-                    setTimeout(() => { const j = document.getElementById('selicIngestIcon'); if (j) j.textContent = '🔄'; }, 3000);
+                    i.innerHTML = ic(ok ? 'ok' : 'err', 18);
+                    setTimeout(() => { const j = document.getElementById('selicIngestIcon'); if (j) j.innerHTML = ic('refresh', 18); }, 3000);
                 }
             }
         };
@@ -389,7 +389,7 @@
                 const head = `
                     <tr onclick="_invToggleYear('${y}')" style="border-top:1px solid ${t.border};cursor:pointer;background:${t.soft};">
                         <td style="padding:8px 3px;white-space:nowrap;font-weight:700;">
-                            <span style="display:inline-block;font-size:10px;color:${t.sub};transition:transform .2s;transform:rotate(${open ? 90 : 0}deg);">❯</span> ${y}
+                            <span style="display:inline-block;font-size:10px;color:${t.sub};transition:transform .2s;transform:rotate(${open ? 90 : 0}deg);">${ic('chevR', 14)}</span> ${y}
                         </td>
                         <td style="${cell}font-weight:600;">${num(sum('net_yield'))}</td>
                         <td style="${cell}font-weight:600;">${pct(acc('selic'))}</td>
@@ -445,7 +445,7 @@
             const label = txt => `<label style="font-size:0.82rem;color:${t.sub};display:block;margin-bottom:5px;">${txt}</label>`;
             const icon = a?.institution_icon || '';
 
-            openFormModal({ icon: '💰', title: a ? 'Editar aplicação' : 'Nova aplicação', onsubmit: `saveInvestment(event, ${id || 'null'})`, body: `
+            openFormModal({ icon: 'reserves', title: a ? 'Editar aplicação' : 'Nova aplicação', onsubmit: `saveInvestment(event, ${id || 'null'})`, body: `
                     <div>
                         ${label('Tipo de investimento')}
                         <select id="inv_type" style="${inputStyle}">
@@ -570,7 +570,7 @@
             const label = txt => `<label style="font-size:0.82rem;color:${t.sub};display:block;margin-bottom:5px;">${txt}</label>`;
             const suggested = inst.available > 0.005 ? inst.available.toFixed(2) : '';
 
-            openFormModal({ icon: '🏧', title: w ? 'Editar resgate' : 'Registrar resgate', onsubmit: 'saveInvestmentWithdrawal(event)', body: `
+            openFormModal({ icon: 'atm', title: w ? 'Editar resgate' : 'Registrar resgate', onsubmit: 'saveInvestmentWithdrawal(event)', body: `
                     <div style="display:flex;align-items:center;gap:10px;">
                         ${_invIcon(inst.institution_icon, 30)}
                         <div>

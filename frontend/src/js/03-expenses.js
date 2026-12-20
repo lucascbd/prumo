@@ -57,7 +57,7 @@
                     <div class="flex justify-between items-stretch">
                         <div class="flex-1 min-w-0">
                             <p class="font-bold text-lg"><span class="expense-info-badge" style="font-size:14px;">${emoji}</span> ${e.description}</p>
-                            <p class="text-sm text-gray-600">${new Date((e.original_date || e.expense_date) + 'T12:00:00').toLocaleDateString('pt-BR')}${e.is_recurring ? ' <span style="font-size:11px;">🔁</span>' : ''}${e.original_date && e.original_date !== e.expense_date ? ' <span style="font-size:11px;">➡️</span>' : ''}</p>
+                            <p class="text-sm text-gray-600">${new Date((e.original_date || e.expense_date) + 'T12:00:00').toLocaleDateString('pt-BR')}${e.is_recurring ? ' ' + ic('repeat', 13, 'margin-top:-2px') + '' : ''}${e.original_date && e.original_date !== e.expense_date ? ' ' + ic('next', 13, 'margin-top:-2px') + '' : ''}</p>
                             <div style="display:flex;flex-direction:column;gap:3px;margin-top:3px;align-items:flex-start;"><span class="expense-info-badge">${paidEmoji} ${e.paid_by_name}</span><span class="expense-info-badge">${profileEmoji} ${profileName}</span></div>
                             ${e.notes ? `<p class="text-sm text-gray-500 mt-2">${e.notes}</p>` : ''}
                         </div>
@@ -76,9 +76,9 @@
                                 : `<p class="text-2xl font-bold text-blue-600" style="display:flex;align-items:center;gap:5px;justify-content:flex-end;">R$ ${formatBRL(e.total_amount)} ${pmIconHtml}</p>`
                             }
                             <div class="flex gap-2 justify-end">
-                                ${(_ePm?.is_card && (user.is_admin || e.created_by_user_id === user.id)) ? `<button onclick="postponeExpense(${e.id})" class="text-gray-600 text-sm" title="Jogar pro próximo mês">➡️</button>` : ''}
-                                ${(user.is_admin || e.created_by_user_id === user.id) ? `<button onclick="editExpense(${e.id})" class="text-blue-600 text-sm">✏️</button>` : ''}
-                                ${(user.is_admin || e.created_by_user_id === user.id) ? `<button onclick="deleteItem('expenses', ${e.id})" class="text-red-600 text-sm">🗑️</button>` : ''}
+                                ${(_ePm?.is_card && (user.is_admin || e.created_by_user_id === user.id)) ? `<button onclick="postponeExpense(${e.id})" class="text-gray-600 text-sm" title="Jogar pro próximo mês">${ic('next', 16)}</button>` : ''}
+                                ${(user.is_admin || e.created_by_user_id === user.id) ? `<button onclick="editExpense(${e.id})" class="text-blue-600 text-sm">${ic('edit', 16)}</button>` : ''}
+                                ${(user.is_admin || e.created_by_user_id === user.id) ? `<button onclick="deleteItem('expenses', ${e.id})" class="text-red-600 text-sm">${ic('trash', 16)}</button>` : ''}
                             </div>
                         </div>
                     </div>
@@ -89,7 +89,7 @@
             const futureDivider = futureList.length ? `
                 <div class="flex items-center gap-2 my-4">
                     <div style="flex:1;height:1px;background:#dadce0;"></div>
-                    <span class="text-sm font-semibold px-2 whitespace-nowrap" style="color:#5f6368;">📅 Lançamentos futuros</span>
+                    <span class="text-sm font-semibold px-2 whitespace-nowrap" style="color:#5f6368;">${ic('calendar', 16, 'margin-right:4px;margin-top:-2px')}Lançamentos futuros</span>
                     <div style="flex:1;height:1px;background:#dadce0;"></div>
                 </div>` : '';
 
@@ -165,8 +165,8 @@
                         <div class="text-right ml-4 flex flex-col justify-between">
                             <p class="text-2xl font-bold text-blue-600">R$ ${formatBRL(inc.amount)}</p>
                             <div class="flex gap-2 justify-end">
-                                <button onclick="showIncomeModal(${inc.id})" class="text-blue-600 text-sm">✏️</button>
-                                <button onclick="deleteItem('income',${inc.id})" class="text-red-600 text-sm">🗑️</button>
+                                <button onclick="showIncomeModal(${inc.id})" class="text-blue-600 text-sm">${ic('edit', 16)}</button>
+                                <button onclick="deleteItem('income',${inc.id})" class="text-red-600 text-sm">${ic('trash', 16)}</button>
                             </div>
                         </div>
                     </div>
@@ -215,7 +215,7 @@
                     <div style="max-width:85%;background:${bg};color:${color};border-radius:${isUser?'18px 18px 4px 18px':'18px 18px 18px 4px'};padding:10px 14px;font-size:14px;line-height:1.5;">${_agentMarkdown(m.text)}</div>
                 </div>`;
             }).join('');
-            container.innerHTML = (intro ? intro.outerHTML : '<div class="agent-intro" style="text-align:center;padding:24px 0 8px;"><span style="font-size:40px;">🤖</span><p style="font-size:14px;color:#5f6368;margin-top:8px;">Olá! Posso analisar suas despesas,<br>receitas e metas. O que quer saber?</p></div>') + msgs;
+            container.innerHTML = (intro ? intro.outerHTML : '<div class="agent-intro" style="text-align:center;padding:24px 0 8px;">' + ic('agent', 40) + '<p style="font-size:14px;color:#5f6368;margin-top:8px;">Olá! Posso analisar suas despesas,<br>receitas e metas. O que quer saber?</p></div>') + msgs;
             container.scrollTop = container.scrollHeight;
         }
 
@@ -278,12 +278,12 @@
                   <div class="flex justify-between items-center" style="display:flex;justify-content:space-between;align-items:center;">
                     <div class="flex items-center gap-3" style="display:flex;align-items:center;gap:12px;">
                       <div style="width: 40px; height: 40px; background: #d2e3fc; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                        <span style="font-size: 1.1rem;">${icon}</span>
+                        <span style="display:flex;color:#1a73e8;">${window.ICONS[icon] ? ic(icon, 20) : icon}</span>
                       </div>
                       <h2 style="font-size: 1.25rem; font-weight: 500; color: #202124; margin: 0;">${title}</h2>
                     </div>
                     <button type="button" onclick="closeModal()" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; border: none; cursor: pointer;">
-                      <span style="font-size: 1.5rem; color: #5f6368;">✕</span>
+                      <span style="display:flex;color:#5f6368;">${ic('close', 22)}</span>
                     </button>
                   </div>
                 </div>
@@ -318,7 +318,7 @@
             const inputStyle = `width:100%;padding:10px 14px;border:1px solid ${border};border-radius:10px;font-size:0.95rem;background:${inputBg};color:${txt};box-sizing:border-box;`;
 
             openFormModal({
-                icon: '📥',
+                icon: 'income',
                 title: inc ? 'Editar receita' : 'Adicionar receita',
                 onsubmit: `saveIncome(event,${incomeId||'null'})`,
                 body: `

@@ -216,7 +216,7 @@
         function pmIcon(pm) {
             if (!pm) return '';
             if (pm.icon_path) return `<img src="${pm.icon_path}" style="width:16px;height:16px;object-fit:contain;flex-shrink:0;">`;
-            return `<span style="width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};font-size:9px;flex-shrink:0;">💳</span>`;
+            return `<span style="width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};color:#fff;flex-shrink:0;">${ic('card', 13)}</span>`;
         }
 
         // ✅ 7️⃣ Formato brasileiro para números
@@ -545,7 +545,7 @@
                     const on = activePmFilter.length > 0 && activePmFilter.includes(pm.id);
                     const iconHtml = pm.icon_path
                         ? `<img src="${pm.icon_path}" style="width:20px;height:20px;object-fit:contain;">`
-                        : `<span style="font-size:12px;">💳</span>`;
+                        : `${ic('card', 17)}`;
                     const lockBtn = pm.is_card
                         ? `<button onclick="togglePmClosed(${pm.id})" title="${pm.is_closed ? 'Fatura fechada — clique para abrir' : 'Fatura aberta — clique para fechar'}"
                             style="width:20px;height:20px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">
@@ -569,7 +569,7 @@
                     const on = activeDailyPmFilter.length > 0 && activeDailyPmFilter.includes(pm.id);
                     const iconHtml = pm.icon_path
                         ? `<img src="${pm.icon_path}" style="width:18px;height:18px;object-fit:contain;">`
-                        : `<span style="font-size:11px;">💳</span>`;
+                        : `${ic('card', 16)}`;
                     return `<button onclick="toggleDailyPmFilter(${pm.id})" id="dailyPmFilter_${pm.id}" title="${pm.description}"
                         style="flex-shrink:0;width:34px;height:34px;border-radius:50%;border:2px solid ${on?'#1a73e8':'transparent'};background:${on?sg:db};padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s;">${iconHtml}</button>`;
                 }).join('');
@@ -584,7 +584,7 @@
                     const on = activeExpensePmFilter.length > 0 && activeExpensePmFilter.includes(pm.id);
                     const iconHtml = pm.icon_path
                         ? `<img src="${pm.icon_path}" style="width:18px;height:18px;object-fit:contain;">`
-                        : `<span style="font-size:11px;">💳</span>`;
+                        : `${ic('card', 16)}`;
                     return `<button onclick="toggleExpensePmFilter(${pm.id})" id="expensePmFilter_${pm.id}" title="${pm.description}"
                         style="flex-shrink:0;width:34px;height:34px;border-radius:50%;border:2px solid ${on?'#1a73e8':'transparent'};background:${on?sg:db};padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s;">${iconHtml}</button>`;
                 }).join('');
@@ -598,7 +598,7 @@
                     const on = activeMvmPmFilter.length > 0 && activeMvmPmFilter.includes(pm.id);
                     const iconHtml = pm.icon_path
                         ? `<img src="${pm.icon_path}" style="width:18px;height:18px;object-fit:contain;">`
-                        : `<span style="font-size:11px;">💳</span>`;
+                        : `${ic('card', 16)}`;
                     return `<button onclick="toggleMvmPmFilter(${pm.id})" id="mvmPmFilter_${pm.id}" title="${pm.description}"
                         style="flex-shrink:0;width:34px;height:34px;border-radius:50%;border:2px solid ${on?'#1a73e8':'transparent'};background:${on?sg:db};padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s;">${iconHtml}</button>`;
                 }).join('');
@@ -612,7 +612,7 @@
                     const on = activePvPmFilter.length > 0 && activePvPmFilter.includes(pm.id);
                     const iconHtml = pm.icon_path
                         ? `<img src="${pm.icon_path}" style="width:18px;height:18px;object-fit:contain;">`
-                        : `<span style="font-size:11px;">💳</span>`;
+                        : `${ic('card', 16)}`;
                     return `<button onclick="togglePvPmFilter(${pm.id})" id="pvPmFilter_${pm.id}" title="${pm.description}"
                         style="flex-shrink:0;width:34px;height:34px;border-radius:50%;border:2px solid ${on?'#1a73e8':'transparent'};background:${on?sg:db};padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s;">${iconHtml}</button>`;
                 }).join('');

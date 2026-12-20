@@ -249,7 +249,7 @@
                                                 </div>`;
                                             })() : '<div style="height:18px;"></div>'}
                                             <div style="display: flex; justify-content: space-between; font-size: 11px; color: ${subColor}; margin-top:2px;">
-                                                <span>${over ? '⚠️ Estourou R$ ' + formatBRL(-remaining) : 'Disponível: R$ ' + formatBRL(remaining)}</span>
+                                                <span>${over ? '' + ic('warn', 14, 'margin-top:-2px') + ' Estourou R$ ' + formatBRL(-remaining) : 'Disponível: R$ ' + formatBRL(remaining)}</span>
                                                 ${bottomInfo}
                                             </div>
                                         </div>`;
@@ -307,15 +307,15 @@
                                                                         <div class="flex-1 min-w-0">
                                                                             <div class="flex items-center gap-2">
                                                                                 <p class="font-medium" style="word-break:break-all;">${displayName}</p>
-                                                                                <button onclick="editExpense(${expense.id})" style="flex-shrink:0;background:none;border:none;cursor:pointer;padding:0;font-size:13px;line-height:1;opacity:0.7;" title="Editar">✏️</button>
+                                                                                <button onclick="editExpense(${expense.id})" style="flex-shrink:0;background:none;border:none;cursor:pointer;padding:0;font-size:13px;line-height:1;opacity:0.7;" title="Editar">${ic('edit', 16)}</button>
                                                                             </div>
                                                                             <p class="text-xs text-gray-500">${new Date((expense.original_date || expense.date) + 'T12:00:00').toLocaleDateString('pt-BR')}</p>
-                                                                            <p class="text-xs text-gray-500">⚖️ ${expense.profile_name}</p>
+                                                                            <p class="text-xs text-gray-500">${ic('balance', 13, 'margin-top:-2px')} ${expense.profile_name}</p>
                                                                         </div>
                                                                         <div class="text-right ml-4" style="flex-shrink:0;">
                                                                             <div style="display:flex;align-items:center;justify-content:flex-end;gap:5px;">
                                                                                 <p class="font-bold" style="white-space:nowrap;">R$ ${formatBRL(parcelaValor)}</p>
-                                                                                ${(() => { const _pm = pmById(expense.payment_method_id); if (!_pm) return ''; return _pm.icon_path ? `<img src="${_pm.icon_path}" style="width:18px;height:18px;object-fit:contain;border-radius:3px;flex-shrink:0;">` : `<span style="width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${_pm.color||'#999'};font-size:9px;flex-shrink:0;">💳</span>`; })()}
+                                                                                ${(() => { const _pm = pmById(expense.payment_method_id); if (!_pm) return ''; return _pm.icon_path ? `<img src="${_pm.icon_path}" style="width:18px;height:18px;object-fit:contain;border-radius:3px;flex-shrink:0;">` : `<span style="width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${_pm.color||'#999'};color:#fff;flex-shrink:0;">${ic('card', 13)}</span>`; })()}
                                                                             </div>
                                                                             ${totalPaidAmount > 0 ? `
                                                                                 <p class="text-xs text-blue-600" style="white-space:nowrap;">Pagou: R$ ${formatBRL(totalPaidAmount)}</p>
@@ -470,7 +470,7 @@
                                                                     </div>
                                                                 </div>
                                                             </details>` : '';
-                                                        return '<div class="border rounded-lg p-3"><div class="flex justify-between items-start mb-2"><div class="flex-1 min-w-0"><div class="flex items-center gap-2"><p class="font-medium" style="overflow-wrap:break-word;word-break:break-all;">' + dn + '</p><button onclick="editExpense(' + exp.id + ')" style="flex-shrink:0;background:none;border:none;cursor:pointer;padding:0;font-size:13px;opacity:0.7;">✏️</button></div><p class="text-xs text-gray-500">' + new Date(exp.date + 'T12:00:00').toLocaleDateString('pt-BR') + '</p><p class="text-xs text-gray-500">⚖️ ' + exp.profile_name + '</p></div><div class="text-right ml-4" style="flex-shrink:0;"><p class="font-bold" style="white-space:nowrap;">R$ ' + formatBRL(pv) + '</p>' + (expPaid > 0 ? '<p class="text-xs text-blue-600" style="white-space:nowrap;">Pagou: R$ ' + formatBRL(expPaid) + '</p>' : '') + '<p class="text-xs font-bold ' + (expBal >= 0 ? 'text-green-600' : 'text-red-600') + '" style="white-space:nowrap;">' + (expBal >= 0 ? '+' : '') + 'R$ ' + formatBRL(expBal) + '</p></div></div>' + instSection + '</div>';
+                                                        return '<div class="border rounded-lg p-3"><div class="flex justify-between items-start mb-2"><div class="flex-1 min-w-0"><div class="flex items-center gap-2"><p class="font-medium" style="overflow-wrap:break-word;word-break:break-all;">' + dn + '</p><button onclick="editExpense(' + exp.id + ')" style="flex-shrink:0;background:none;border:none;cursor:pointer;padding:0;font-size:13px;opacity:0.7;">' + ic('edit', 16) + '</button></div><p class="text-xs text-gray-500">' + new Date(exp.date + 'T12:00:00').toLocaleDateString('pt-BR') + '</p><p class="text-xs text-gray-500">' + ic('balance', 13, 'margin-top:-2px') + ' ' + exp.profile_name + '</p></div><div class="text-right ml-4" style="flex-shrink:0;"><p class="font-bold" style="white-space:nowrap;">R$ ' + formatBRL(pv) + '</p>' + (expPaid > 0 ? '<p class="text-xs text-blue-600" style="white-space:nowrap;">Pagou: R$ ' + formatBRL(expPaid) + '</p>' : '') + '<p class="text-xs font-bold ' + (expBal >= 0 ? 'text-green-600' : 'text-red-600') + '" style="white-space:nowrap;">' + (expBal >= 0 ? '+' : '') + 'R$ ' + formatBRL(expBal) + '</p></div></div>' + instSection + '</div>';
                                                     }).join('')}
                                                 </div>
                                             </details>

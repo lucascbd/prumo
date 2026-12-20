@@ -5,7 +5,8 @@
 set -e
 mkdir -p dist
 
-cat src/js/01-core.js \
+cat src/js/00-icons.js \
+    src/js/01-core.js \
     src/js/02-home.js \
     src/js/03-expenses.js \
     src/js/04-admin.js \

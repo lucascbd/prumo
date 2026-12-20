@@ -14,7 +14,7 @@
             list.innerHTML = targets.map(t => `
                 <div class="target-item" data-id="${t.id}" style="background: #f1f3f4; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                     <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
-                        <span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px; flex-shrink: 0;" class="cursor-move">☰</span>
+                        <span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px; flex-shrink: 0;" class="cursor-move">${ic('drag', 18)}</span>
                         <span style="font-size: 1.5rem; flex-shrink: 0;">${t.emoji}</span>
                         <div style="min-width: 0;">
                             <p style="font-weight: 500; margin: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${t.name}</p>
@@ -22,8 +22,8 @@
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-                        <button onclick="showTargetModal(${t.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">✏️</button>
-                        <button onclick="deleteTarget(${t.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">🗑️</button>
+                        <button onclick="showTargetModal(${t.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
+                        <button onclick="deleteTarget(${t.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
                     </div>
                 </div>
             `).join('');
@@ -141,12 +141,12 @@
                             <div class="flex justify-between items-center">
                                 <div class="flex items-center gap-3">
                                     <div style="width:40px;height:40px;background:#d2e3fc;border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                                        <span style="font-size:1.1rem;">🎯</span>
+                                        <span style="display:flex;color:#1a73e8;">${ic('target', 20)}</span>
                                     </div>
                                     <h2 style="font-size:1.25rem;font-weight:500;color:#202124;margin:0;">${tgt ? 'Editar' : 'Adicionar'} target</h2>
                                 </div>
                                 <button type="button" onclick="closeModal()" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;">
-                                    <span style="font-size:1.5rem;color:#5f6368;">✕</span>
+                                    <span style="display:flex;color:#5f6368;">${ic('close', 22)}</span>
                                 </button>
                             </div>
                         </div>
@@ -188,7 +188,7 @@
                                             <label class="flex items-center gap-2 px-3 py-2 cursor-pointer border-b" style="border-color:#f1f3f4;"
                                                 onclick="event.stopPropagation()">
                                                 <input type="checkbox" id="tgtCatAll" ${selCatIds.length===0?'checked':''} onchange="tgtToggleAll(this.checked)">
-                                                <span>📋</span><span class="text-sm font-medium">Todas</span>
+                                                <span style="display:flex;">${ic('list', 16)}</span><span class="text-sm font-medium">Todas</span>
                                             </label>
                                             <div style="max-height:180px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#dadce0 transparent;">
                                                 ${categories.map(c=>`
@@ -206,7 +206,7 @@
                                     <div class="flex gap-2 flex-wrap">
                                         ${activePms(user.id).map(pm => {
                                             const on = selPmIds.length===0||selPmIds.includes(pm.id);
-                                            const imgHtml = pm.icon_path ? `<img src="${pm.icon_path}" style="width:26px;height:26px;object-fit:contain;">` : `<span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};font-size:12px;">💳</span>`;
+                                            const imgHtml = pm.icon_path ? `<img src="${pm.icon_path}" style="width:26px;height:26px;object-fit:contain;">` : `<span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};color:#fff;">${ic('card', 17)}</span>`;
                                             return `<label class="flex flex-col items-center gap-1 cursor-pointer tgt-pm-label" onclick="event.stopPropagation()">
                                                 <div class="pm-option ${on?'selected':''}" id="tgt_pm_wrap_${pm.id}"
                                                      style="width:44px;height:44px;border-radius:12px;border:2px solid ${on?optionBorder:'transparent'};display:flex;align-items:center;justify-content:center;background:${on?optionSelectedBg:optionBg};box-shadow:${on&&isDark?'0 0 0 2px rgba(138,180,248,0.3)':'none'};transition:.15s;">

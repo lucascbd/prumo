@@ -38,7 +38,7 @@
                                 : a.payment_method_color
                                     ? `<span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${a.payment_method_color};flex-shrink:0;"></span>`
                                     : '<span style="font-size:11px;color:#5f6368;">—</span>'}
-                            <button onclick="_ofDeleteAccount(${a.id})" style="background:none;border:none;cursor:pointer;color:#d93025;font-size:16px;padding:0 2px;">✕</button>
+                            <button onclick="_ofDeleteAccount(${a.id})" style="background:none;border:none;cursor:pointer;color:#d93025;font-size:16px;padding:0 2px;display:flex;">${ic('close', 16)}</button>
                         </div>
                     </div>
                 `).join('');
@@ -208,7 +208,7 @@
                 if (tx.already_imported) {
                     actionHtml = '<span class="of-tag" style="font-size:11px;padding:2px 8px;background:#f1f3f4;border-radius:10px;color:#5f6368;">importado</span>';
                 } else if (tx.possible_duplicate) {
-                    actionHtml = `<span class="of-tag" style="font-size:11px;padding:2px 8px;background:#fef7e0;border-radius:10px;color:#ea8600;cursor:pointer;" onclick="_ofShowImportExpense('${tx.id}')">⚠ duplicata?</span>`;
+                    actionHtml = `<span class="of-tag" style="font-size:11px;padding:2px 8px;background:#fef7e0;border-radius:10px;color:#ea8600;cursor:pointer;" onclick="_ofShowImportExpense('${tx.id}')">${ic('warn', 12, 'margin-top:-2px')} duplicata?</span>`;
                 } else if (isDebit) {
                     actionHtml = `<button onclick="_ofShowImportExpense('${tx.id}')" style="font-size:11px;background:#1a73e8;color:#fff;border:none;border-radius:10px;padding:2px 8px;cursor:pointer;">+ Despesa</button>`;
                 } else {
@@ -305,7 +305,7 @@
                 }).join('');
 
                 const dupWarning = tx.possible_duplicate
-                    ? `<div style="background:#fef7e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#7a5600;margin-bottom:10px;">⚠ Possível duplicata detectada — já existe uma despesa com mesmo valor e data neste método de pagamento.</div>`
+                    ? `<div style="background:#fef7e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#7a5600;margin-bottom:10px;">${ic('warn', 14, 'margin-top:-2px')} Possível duplicata detectada — já existe uma despesa com mesmo valor e data neste método de pagamento.</div>`
                     : '';
 
                 document.getElementById('modalContainer').innerHTML = `

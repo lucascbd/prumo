@@ -8,7 +8,7 @@
             document.getElementById('categoriesList').innerHTML = categories.map(c => `
                 <div class="bg-white rounded-lg shadow p-4 mb-3 flex justify-between items-center category-item" data-id="${c.id}">
                     <div class="flex items-center gap-3 flex-1">
-                        ${user.is_admin ? '<span class="text-2xl text-gray-400 cursor-move" style="cursor: grab; padding: 8px; margin: -8px;">☰</span>' : ''}
+                        ${user.is_admin ? '<span class="text-2xl text-gray-400 cursor-move" style="cursor: grab; padding: 8px; margin: -8px;">' + ic('drag', 18) + '</span>' : ''}
                         <span class="text-3xl">${c.icon || '📁'}</span>
                         <div>
                             <p class="font-bold">${c.name}</p>
@@ -18,8 +18,8 @@
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded" style="background:${c.color}"></div>
                         ${user.is_admin ? `
-                            <button onclick="editCategory(${c.id})" class="text-blue-600 text-sm">✏️</button>
-                            <button onclick="deleteItem('categories', ${c.id})" class="text-red-600 text-sm">🗑️</button>
+                            <button onclick="editCategory(${c.id})" class="text-blue-600 text-sm">${ic('edit', 16)}</button>
+                            <button onclick="deleteItem('categories', ${c.id})" class="text-red-600 text-sm">${ic('trash', 16)}</button>
                         ` : ''}
                     </div>
                 </div>
@@ -84,7 +84,7 @@
                 <div class="bg-white rounded-lg shadow p-4 mb-4 profile-item" data-id="${p.id}" data-emoji="${p.emoji || '⚖️'}">
                     <div class="flex justify-between items-start mb-3">
                         <div class="flex items-center gap-3 flex-1">
-                            ${user.is_admin ? '<span class="text-2xl text-gray-400 cursor-move" style="cursor: grab; padding: 10px; margin: -10px;">☰</span>' : ''}
+                            ${user.is_admin ? '<span class="text-2xl text-gray-400 cursor-move" style="cursor: grab; padding: 10px; margin: -10px;">' + ic('drag', 18) + '</span>' : ''}
                             <span class="text-2xl">${p.emoji || '⚖️'}</span>
                             <div>
                                 <p class="font-bold text-lg">${p.name}</p>
@@ -92,8 +92,8 @@
                         </div>
                         ${user.is_admin ? `
                             <div class="flex gap-2">
-                                <button onclick="editProfile(${p.id})" class="text-blue-600 text-sm">✏️</button>
-                                <button onclick="deleteItem('profiles', ${p.id})" class="text-red-600 text-sm">🗑️</button>
+                                <button onclick="editProfile(${p.id})" class="text-blue-600 text-sm">${ic('edit', 16)}</button>
+                                <button onclick="deleteItem('profiles', ${p.id})" class="text-red-600 text-sm">${ic('trash', 16)}</button>
                             </div>
                         ` : ''}
                     </div>
@@ -146,7 +146,7 @@
             document.getElementById('usersList').innerHTML = sortedUsers.map(u => `
                 <div class="bg-white rounded-lg shadow p-4 mb-3 flex justify-between items-center user-item" data-id="${u.id}">
                     <div class="flex items-center gap-3 flex-1">
-                        ${user.is_admin ? '<span class="text-2xl text-gray-400 cursor-move" style="cursor: grab; padding: 8px; margin: -8px;">☰</span>' : ''}
+                        ${user.is_admin ? '<span class="text-2xl text-gray-400 cursor-move" style="cursor: grab; padding: 8px; margin: -8px;">' + ic('drag', 18) + '</span>' : ''}
                         <span class="text-2xl">${u.emoji || '👤'}</span>
                         <div class="w-6 h-6 rounded" style="background:${u.color || '#3B82F6'}"></div>
                         <div>
@@ -158,9 +158,9 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="editUser(${u.id})" class="text-blue-600 text-lg">✏️</button>
+                        <button onclick="editUser(${u.id})" class="text-blue-600 text-lg">${ic('edit', 16)}</button>
                         ${u.id !== user.id ? `
-                            <button onclick="deleteItem('users', ${u.id})" class="text-red-600 text-lg">🗑️</button>
+                            <button onclick="deleteItem('users', ${u.id})" class="text-red-600 text-lg">${ic('trash', 16)}</button>
                         ` : ''}
                     </div>
                 </div>
@@ -356,7 +356,7 @@
                 const isSel = pm.id === selId;
                 const imgHtml = pm.icon_path
                     ? `<img src="${pm.icon_path}" style="width:26px;height:26px;object-fit:contain;">`
-                    : `<span style="font-size:1.3rem;">💳</span>`;
+                    : `${ic('card', 22)}`;
                 return `<div onclick="selectPaymentMethod(${pm.id})" id="pm_opt_${pm.id}"
                     class="pm-option flex flex-col items-center justify-center cursor-pointer ${isSel?'selected':''}"
                     style="width:60px;height:55px;gap:5px;flex-shrink:0;border:2px solid ${isSel?optionBorder:'transparent'};background:${isSel?optionSelectedBg:optionBg};border-radius:12px;transition:.15s;">
@@ -421,7 +421,7 @@
             if (expDate > closing) {
                 const destMonth = nextDue.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
                 const closingStr = closing.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-                hint.textContent = `⚠️ Após fechamento (${closingStr}) ➡️ ${destMonth}`;
+                hint.innerHTML = `${ic('warn', 14, 'margin-top:-2px')} Após fechamento (${closingStr}) ${ic('next', 14, 'margin-top:-2px')} ${destMonth}`;
                 hint.style.display = '';
             } else {
                 hint.style.display = 'none';
@@ -473,12 +473,12 @@
                                 <div class="flex justify-between items-center">
                                     <div class="flex items-center gap-3">
                                         <div style="width: 40px; height: 40px; background: #d2e3fc; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                            <span style="font-size: 1.1rem;">💸</span>
+                                            <span style="display:flex;color:#1a73e8;">${ic('expense', 20)}</span>
                                         </div>
                                         <h2 style="font-size: 1.25rem; font-weight: 500; color: #202124;">${expense ? 'Editar' : 'Adicionar'} despesa</h2>
                                     </div>
                                     <button onclick="closeModal()" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; border: none; cursor: pointer;">
-                                        <span style="font-size: 1.5rem; color: #5f6368;">✕</span>
+                                        <span style="display:flex;color:#5f6368;">${ic('close', 22)}</span>
                                     </button>
                                 </div>
                             </div>
@@ -793,12 +793,12 @@
                             <div class="flex justify-between items-center">
                                 <div class="flex items-center gap-3">
                                     <div style="width: 40px; height: 40px; background: #d2e3fc; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                        <span style="font-size: 1.1rem;">🛍️</span>
+                                        <span style="display:flex;color:#1a73e8;">${ic('bag', 20)}</span>
                                     </div>
                                     <h2 style="font-size: 1.25rem; font-weight: 500; color: #202124;">${category ? 'Editar' : 'Adicionar'} categoria</h2>
                                 </div>
                                 <button onclick="closeModal()" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; border: none; cursor: pointer;">
-                                    <span style="font-size: 1.5rem; color: #5f6368;">✕</span>
+                                    <span style="display:flex;color:#5f6368;">${ic('close', 22)}</span>
                                 </button>
                             </div>
                         </div>
@@ -854,7 +854,7 @@
                                             <div id="ipcaClearOpt" class="${category?.ipca_category_name ? '' : 'hidden'}"
                                                 style="padding: 8px 12px; cursor: pointer; font-size: 13px; color: #ea4335; border-bottom: 1px solid #f1f3f4;"
                                                 onclick="clearIpcaSelection()">
-                                                ✕ Remover seleção
+                                                ${ic('close', 14, 'margin-top:-2px')} Remover seleção
                                             </div>
                                             <!-- Lista de opções -->
                                             <div id="ipcaOptionsList" style="max-height: 240px; overflow-y: auto;">
@@ -868,7 +868,7 @@
                                                         data-name="${opt.name.replace(/"/g, '&quot;')}"
                                                         onclick="selectIpcaOption(${opt.code}, '${opt.name.replace(/'/g, "\\'")}')"
                                                         style="padding: 7px 12px 7px ${12 + indent}px; cursor: pointer; font-size: 13px; font-weight: ${isHeader ? '600' : '400'}; display: flex; align-items: center; gap: 6px;">
-                                                        ${isSelected ? '<span style="color:#1a73e8;font-size:11px;">✓</span>' : '<span style="width:17px;display:inline-block;"></span>'}
+                                                        ${isSelected ? '<span style="color:#1a73e8;display:inline-flex;">' + ic('tick', 14) + '</span>' : '<span style="width:17px;display:inline-block;"></span>'}
                                                         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${opt.name}</span>
                                                     </div>`;
                                                 }).join('')}
@@ -973,7 +973,7 @@
                 const isThis = parseInt(el.dataset.code) === code;
                 el.classList.toggle('ipca-selected', isThis);
                 const tick = el.querySelector('span:first-child');
-                if (tick) { tick.textContent = isThis ? '✓' : ''; tick.style.color = '#1a73e8'; }
+                if (tick) { tick.innerHTML = isThis ? ic('tick', 14) : ''; tick.style.color = '#1a73e8'; }
             });
             // Fechar dropdown
             document.getElementById('ipcaDropdown')?.classList.add('hidden');
@@ -1024,12 +1024,12 @@
                             <div class="flex justify-between items-center">
                                 <div class="flex items-center gap-3">
                                     <div style="width: 40px; height: 40px; background: #d2e3fc; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                        <span style="font-size: 1.1rem;">⚖️</span>
+                                        <span style="display:flex;color:#1a73e8;">${ic('balance', 20)}</span>
                                     </div>
                                     <h2 style="font-size: 1.25rem; font-weight: 500; color: #202124;">${profile ? 'Editar' : 'Adicionar'} perfil</h2>
                                 </div>
                                 <button onclick="closeModal()" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; border: none; cursor: pointer;">
-                                    <span style="font-size: 1.5rem; color: #5f6368;">✕</span>
+                                    <span style="display:flex;color:#5f6368;">${ic('close', 22)}</span>
                                 </button>
                             </div>
                         </div>
@@ -1157,7 +1157,7 @@
                                 section.setAttribute('data-dark-aware', '1');
                                 section.innerHTML = `
                                     <p class="from-month-title" style="font-size:13px; font-weight:500; color:#b06000; margin:0 0 10px 0;">
-                                        ⚠️ Os percentuais foram alterados. A partir de qual mês aplicar a mudança?
+                                        ${ic('warn', 16, 'margin-top:-2px')} Os percentuais foram alterados. A partir de qual mês aplicar a mudança?
                                     </p>
                                     <p style="font-size:12px; color:#5f6368; margin:0 0 10px 0;">
                                         Splits anteriores ao mês escolhido serão mantidos como histórico.
@@ -1274,12 +1274,12 @@
                             <div class="flex justify-between items-center">
                                 <div class="flex items-center gap-3">
                                     <div style="width: 40px; height: 40px; background: #d2e3fc; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                        <span style="font-size: 1.1rem;">👤</span>
+                                        <span style="display:flex;color:#1a73e8;">${ic('user', 20)}</span>
                                     </div>
                                     <h2 style="font-size: 1.25rem; font-weight: 500; color: ${textColor};">${usr ? 'Editar' : 'Adicionar'} usuário</h2>
                                 </div>
                                 <button onclick="closeModal()" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; border: none; cursor: pointer;">
-                                    <span style="font-size: 1.5rem; color: ${labelColor};">✕</span>
+                                    <span style="display:flex;color:${labelColor};">${ic('close', 22)}</span>
                                 </button>
                             </div>
                         </div>
@@ -1316,7 +1316,7 @@
 
                                 <!-- Preferências do usuário -->
                                 <div style="border-top: 1px solid ${dividerColor}; padding-top: 1rem; margin-top: 0.5rem;">
-                                    <p class="text-sm font-medium mb-3" style="color: ${textColor};">⚙️ Preferências</p>
+                                    <p class="text-sm font-medium mb-3" style="color: ${textColor};">${ic('settings', 16, 'margin-top:-2px')} Preferências</p>
 
                                     <!-- Método de pagamento preferencial -->
                                     <div class="mb-4">
@@ -1325,7 +1325,7 @@
                                         <div class="flex gap-2 flex-wrap">
                                             ${activePms(usr?.id || user.id).map(pm => {
                                                 const on = pm.id === prefPaymentId;
-                                                const imgHtml = pm.icon_path ? `<img src="${pm.icon_path}" style="width:26px;height:26px;object-fit:contain;">` : `<span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};font-size:12px;">💳</span>`;
+                                                const imgHtml = pm.icon_path ? `<img src="${pm.icon_path}" style="width:26px;height:26px;object-fit:contain;">` : `<span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};color:#fff;">${ic('card', 17)}</span>`;
                                                 return `<label class="flex flex-col items-center gap-1 cursor-pointer tgt-pm-label" onclick="event.stopPropagation()">
                                                     <div class="pm-option usr-pay-btn ${on?'selected':''}" data-pm-id="${pm.id}"
                                                          style="width:44px;height:44px;border-radius:12px;border:2px solid ${on?optBorder:'transparent'};display:flex;align-items:center;justify-content:center;background:${on?optSelBg:optBg};transition:.15s;"
@@ -1345,7 +1345,7 @@
                                         <div class="flex gap-2 flex-wrap">
                                             ${activePms(usr?.id || user.id).map(pm => {
                                                 const on = pm.id === prefBalanceId;
-                                                const imgHtml = pm.icon_path ? `<img src="${pm.icon_path}" style="width:26px;height:26px;object-fit:contain;">` : `<span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};font-size:12px;">💳</span>`;
+                                                const imgHtml = pm.icon_path ? `<img src="${pm.icon_path}" style="width:26px;height:26px;object-fit:contain;">` : `<span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};color:#fff;">${ic('card', 17)}</span>`;
                                                 return `<label class="flex flex-col items-center gap-1 cursor-pointer tgt-pm-label" onclick="event.stopPropagation()">
                                                     <div class="pm-option usr-bal-btn ${on?'selected':''}" data-pm-id="${pm.id}"
                                                          style="width:44px;height:44px;border-radius:12px;border:2px solid ${on?optBorder:'transparent'};display:flex;align-items:center;justify-content:center;background:${on?optSelBg:optBg};transition:.15s;"

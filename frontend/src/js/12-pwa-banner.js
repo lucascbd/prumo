@@ -36,11 +36,11 @@
 
         let msg, icon;
         if (isChrome) {
-            icon = '🌐';
+            icon = ic('globe', 20);
             msg  = '<b>Abra no Safari</b> para instalar o fisc.io na tela inicial do iPhone.';
         } else if (isSafari) {
-            icon = '📲';
-            msg  = 'Instale o fisc.io: toque em <b>Compartilhar</b> <span style="font-size:15px;">⎙</span> e depois <b>Adicionar à Tela de Início</b>.';
+            icon = ic('phone', 20);
+            msg  = 'Instale o fisc.io: toque em <b>Compartilhar</b> ' + ic('share', 15, 'margin-top:-2px') + ' e depois <b>Adicionar à Tela de Início</b>.';
         } else {
             return;
         }
@@ -49,7 +49,7 @@
             <span style="font-size:20px;flex-shrink:0;margin-top:1px;">${icon}</span>
             <span style="flex:1;">${msg}</span>
             <button onclick="sessionStorage.setItem('pwa-banner-dismissed','1');this.closest('#pwa-ios-banner').remove();"
-                    style="background:none;border:none;cursor:pointer;font-size:18px;line-height:1;padding:0 0 0 4px;flex-shrink:0;opacity:0.6;">✕</button>`;
+                    style="background:none;border:none;cursor:pointer;font-size:18px;line-height:1;padding:0 0 0 4px;flex-shrink:0;opacity:0.6;display:flex;">${ic('close', 18)}</button>`;
 
         document.body.appendChild(banner);
     })();
