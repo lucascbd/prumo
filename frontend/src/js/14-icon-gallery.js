@@ -150,6 +150,9 @@
         window.catIcon = function(icon, color, size = '1em') {
             return `<span class="cat-opt-icon" style="display:inline-flex;align-items:center;line-height:1;flex-shrink:0;color:${color || '#5f6368'} !important;">${uicon(icon || 'hgi:Folder01', size)}</span>`;
         };
+        // getIcon/getColor recebem (índice, chart) e devem ler o estado do próprio chart
+        // (ex.: chart.data.datasets[0]._rows): upsertChart troca data/options mas mantém
+        // os plugins da primeira renderização, então closures ficariam com dados antigos.
         window.uiconAxisPlugin = (axis, getIcon, getColor, px) => ({
             id: 'uiconAxis_' + axis,
             afterDraw(chart) {
@@ -157,7 +160,7 @@
                 if (!s) return;
                 const pad = s.options.ticks?.padding ?? 3;
                 s.ticks.forEach((t, i) => {
-                    const img = uiconImg(getIcon(i), getColor(i), px);
+                    const img = uiconImg(getIcon(i, chart), getColor(i, chart), px);
                     if (!img || !img.complete) return;
                     const y = s.getPixelForTick(i);
                     chart.ctx.drawImage(img, s.right - pad - px - 2, y - px / 2, px, px);

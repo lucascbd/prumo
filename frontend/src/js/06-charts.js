@@ -453,6 +453,10 @@
                 + `<span style="font-weight:600;">${name}</span>`
                 + `<span style="margin-left:8px;font-variant-numeric:tabular-nums;">R$ ${formatBRL(value)} <span style="opacity:.7;">(${pct}%)</span></span></div>`;
         }
+        // Ícones do eixo Y dos gráficos de preço × volume: lidos do dataset (_rows) a cada desenho
+        const _pvAxisRow = (i, ch) => ch.data.datasets[0]?._rows?.[i];
+        const _pvAxisIcon = (i, ch) => _pvAxisRow(i, ch)?.icon;
+        const _pvAxisColor = (i, ch) => { const r = _pvAxisRow(i, ch); return r?.category_id ? catColor(r.category_id) : ch.options.scales?.y?.ticks?.color; };
         function _tipTitle(t) { return `<div style="font-weight:700;margin-bottom:3px;">${t}</div>`; }
 
         // Oculta tooltips externos ao rolar ou trocar de aba (evita tooltip "voando")
@@ -1014,6 +1018,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                 labels,
                                 datasets: [{
                                     label: 'Variação vs Média (R$)',
+                                    _rows: rows,
                                     data: totals,
                                     backgroundColor: bgColors,
                                     borderRadius: 4
@@ -1085,7 +1090,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                     }
                                 }
                             },
-                            plugins: [window.ChartDataLabels, uiconAxisPlugin('y', i => rows[i]?.icon, i => rows[i]?.category_id ? catColor(rows[i].category_id) : textColor, isMobile ? 16 : 18)].filter(Boolean)
+                            plugins: [window.ChartDataLabels, uiconAxisPlugin('y', _pvAxisIcon, _pvAxisColor, isMobile ? 16 : 18)].filter(Boolean)
                         });
                     }
                 } else {
@@ -1208,6 +1213,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                         labels,
                         datasets: [{
                             label: `${fmtMonthLabel(monthA)} vs ${fmtMonthLabel(monthB)} (R$)`,
+                            _rows: rows,
                             data: totals,
                             backgroundColor: bgColors,
                             borderRadius: 4
@@ -1279,7 +1285,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                             }
                         }
                     },
-                    plugins: [window.ChartDataLabels, uiconAxisPlugin('y', i => rows[i]?.icon, i => rows[i]?.category_id ? catColor(rows[i].category_id) : textColor, isMobile ? 16 : 18)].filter(Boolean)
+                    plugins: [window.ChartDataLabels, uiconAxisPlugin('y', _pvAxisIcon, _pvAxisColor, isMobile ? 16 : 18)].filter(Boolean)
                 });
             } catch (err) {
                 console.error('Erro ao carregar gráfico MvM:', err);
