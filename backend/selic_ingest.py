@@ -31,7 +31,7 @@ def log(msg):
 
 def fetch(ini: date, fim: date):
     url = SERIES_URL.format(ini=ini.strftime("%d/%m/%Y"), fim=fim.strftime("%d/%m/%Y"))
-    req = Request(url, headers={"User-Agent": "fiscio-selic-ingest", "Accept": "application/json"})
+    req = Request(url, headers={"User-Agent": "prumo-selic-ingest", "Accept": "application/json"})
     try:
         with urlopen(req, timeout=60) as response:
             return json.loads(response.read().decode("utf-8"))

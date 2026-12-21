@@ -3634,7 +3634,7 @@ def agent_chat(data: AgentChatRequest, db: Session = Depends(get_db), current_us
     now = datetime.now()
     current_month_str = f"{now.year}-{now.month:02d}"
 
-    system_prompt = f"""Você é um assistente financeiro pessoal integrado ao app fisc.io.
+    system_prompt = f"""Você é um assistente financeiro pessoal integrado ao app Prumo.
 Responda sempre em português do Brasil, de forma clara e objetiva.
 Use markdown (negrito, listas, tabelas) quando útil para organizar a informação.
 

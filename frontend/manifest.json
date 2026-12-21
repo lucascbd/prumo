@@ -1,6 +1,6 @@
 {
-  "name": "fisc.io",
-  "short_name": "fisc.io",
+  "name": "Prumo",
+  "short_name": "Prumo",
   "description": "Sistema inteligente para divisão e controle de despesas",
   "start_url": "/",
   "display": "standalone",

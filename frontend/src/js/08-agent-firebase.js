@@ -379,7 +379,7 @@
                 messaging.onMessage((payload) => {
                     console.log('📩 Mensagem recebida em foreground:', payload);
                     
-                    const title = payload.notification?.title || payload.data?.title || '💸 fisc.io';
+                    const title = payload.notification?.title || payload.data?.title || '💸 Prumo';
                     const body = payload.notification?.body || payload.data?.body || 'Nova notificação';
                     
                     // Mostrar notificação quando app está aberto

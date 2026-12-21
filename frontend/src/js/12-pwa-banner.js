@@ -37,10 +37,10 @@
         let msg, icon;
         if (isChrome) {
             icon = ic('globe', 20);
-            msg  = '<b>Abra no Safari</b> para instalar o fisc.io na tela inicial do iPhone.';
+            msg  = '<b>Abra no Safari</b> para instalar o Prumo na tela inicial do iPhone.';
         } else if (isSafari) {
             icon = ic('phone', 20);
-            msg  = 'Instale o fisc.io: toque em <b>Compartilhar</b> ' + ic('share', 15, 'margin-top:-2px') + ' e depois <b>Adicionar à Tela de Início</b>.';
+            msg  = 'Instale o Prumo: toque em <b>Compartilhar</b> ' + ic('share', 15, 'margin-top:-2px') + ' e depois <b>Adicionar à Tela de Início</b>.';
         } else {
             return;
         }

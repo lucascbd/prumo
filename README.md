@@ -1,4 +1,4 @@
-# fisc.io
+# Prumo
 
 Gerenciador de finanças pessoais — self-hosted, open source.
 
@@ -80,7 +80,7 @@ scp firebase-credentials.json user@seu-servidor:/opt/fiscio/firebase-credentials
 | `POSTGRES_USER` | `budget_user` | Usuário do banco |
 | `POSTGRES_PASSWORD` | senha segura | Senha do banco |
 | `SECRET_KEY` | ver abaixo | Chave JWT |
-| `APP_NAME` | `fisc.io` | Nome da aplicação |
+| `APP_NAME` | `Prumo` | Nome da aplicação |
 | `DEBUG` | `False` | Modo debug |
 | `FIREBASE_CREDENTIALS_PATH` | `/opt/fiscio/firebase-credentials.json` | Caminho do arquivo de credenciais Firebase |
 | `FRONTEND_PORT` | `3005` | Porta exposta do frontend |

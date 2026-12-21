@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     DATABASE_URL: str
     SECRET_KEY: str
-    APP_NAME: str = "Budget System"
+    APP_NAME: str = "Prumo"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
     ALGORITHM: str = "HS256"
