@@ -3634,7 +3634,7 @@ def agent_chat(data: AgentChatRequest, db: Session = Depends(get_db), current_us
     now = datetime.now()
     current_month_str = f"{now.year}-{now.month:02d}"
 
-    system_prompt = f"""Você é um assistente financeiro pessoal integrado ao app Prumo.
+    system_prompt = f"""Você é a SavanIA, assistente financeira pessoal integrada ao app Prumo.
 Responda sempre em português do Brasil, de forma clara e objetiva.
 Use markdown (negrito, listas, tabelas) quando útil para organizar a informação.
 
@@ -3678,18 +3678,30 @@ REGRAS CRÍTICAS:
         for h in data.history[-10:]:
             contents.append({"role": h.role, "parts": [{"text": h.text}]})
         contents.append({"role": "user", "parts": [{"text": data.message}]})
+        # maxOutputTokens inclui os tokens de raciocínio dos modelos Flash recentes: 2048 cortava respostas
         base = {"system_instruction": {"parts": [{"text": system_prompt}]},
                 "tools": _AGENT_TOOLS,
-                "generationConfig": {"temperature": 0.7, "maxOutputTokens": 2048}}
+                "generationConfig": {"temperature": 0.7, "maxOutputTokens": 8192}}
+
+        # Uma pergunta pode exigir várias idas ao Gemini (ferramentas). Cada chamada tem até
+        # _CALL_TIMEOUT s e a conversa inteira até _TOTAL_BUDGET s — abaixo do proxy_read_timeout
+        # do nginx para /api/v1/agent/ (180 s), para o erro chegar legível ao app em vez de um 504.
+        _CALL_TIMEOUT, _TOTAL_BUDGET = 60, 150
+        deadline = _time.monotonic() + _TOTAL_BUDGET
+        slow_msg = ("O Gemini está demorando demais para responder agora. "
+                    "Tente de novo em instantes ou faça uma pergunta mais específica (um mês ou uma categoria).")
 
         def _gcall(payload_dict: dict) -> dict:
             payload = json.dumps(payload_dict).encode()
             for _attempt in range(2):
+                remaining = deadline - _time.monotonic()
+                if remaining < 5:
+                    raise HTTPException(status_code=504, detail=slow_msg)
                 req = _urllib_req.Request(url, data=payload,
                                           headers={"Content-Type": "application/json", "x-goog-api-key": key},
                                           method="POST")
                 try:
-                    with _urllib_req.urlopen(req, timeout=20) as resp:
+                    with _urllib_req.urlopen(req, timeout=min(_CALL_TIMEOUT, remaining)) as resp:
                         return json.loads(resp.read())
                 except _urllib_req.HTTPError as e:
                     body = e.read().decode("utf-8", errors="replace")
@@ -3704,12 +3716,26 @@ REGRAS CRÍTICAS:
                         _time.sleep(wait)
                         continue
                     raise HTTPException(status_code=500, detail=f"Gemini: {msg}")
+                except HTTPException:
+                    raise
                 except Exception as ex:
+                    # Timeout de leitura/conexão: tenta mais uma vez dentro do orçamento total
+                    reason = getattr(ex, "reason", ex)
+                    if isinstance(reason, TimeoutError) or "timed out" in str(ex).lower():
+                        if _attempt == 0:
+                            continue
+                        raise HTTPException(status_code=504, detail=slow_msg)
                     raise HTTPException(status_code=500, detail=f"Erro ao chamar Gemini: {ex}")
+            raise HTTPException(status_code=504, detail=slow_msg)
 
         for _ in range(5):
             result = _gcall({**base, "contents": contents})
-            parts = result["candidates"][0]["content"]["parts"]
+            cand = (result.get("candidates") or [{}])[0]
+            parts = (cand.get("content") or {}).get("parts") or []
+            if not parts:
+                reason = cand.get("finishReason") or result.get("promptFeedback", {}).get("blockReason") or "sem conteúdo"
+                return f"Não consegui gerar uma resposta agora ({reason}). Tente reformular a pergunta."
+
             fn_calls = [p["functionCall"] for p in parts if "functionCall" in p]
             if not fn_calls:
                 return "\n".join(p.get("text", "") for p in parts if "text" in p).strip()
