@@ -22,8 +22,8 @@
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-                        <button class="ic-btn" onclick="showTargetModal(${t.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
-                        <button class="ic-btn" onclick="deleteTarget(${t.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
+                        <button class="ic-btn text-blue-600" onclick="showTargetModal(${t.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
+                        <button class="ic-btn text-red-600" onclick="deleteTarget(${t.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
                     </div>
                 </div>
             `).join('');

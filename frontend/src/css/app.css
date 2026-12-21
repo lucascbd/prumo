@@ -925,7 +925,7 @@
             background: #3c4043 !important;
         }
         .dark-mode .sidebar-panel p,
-        .dark-mode .sidebar-panel span {
+        .dark-mode .sidebar-panel span:not(.cat-opt-icon) {
             color: #e8eaed !important;
         }
         

@@ -182,8 +182,8 @@
                     <div style="text-align:right;flex-shrink:0;">
                         ${right}
                         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:2px;">
-                            <button onclick="showInvestmentModal(${a.id})" class="ic-btn text-sm">${ic('edit', 16)}</button>
-                            <button onclick="deleteInvestment(${a.id})" class="ic-btn text-sm">${ic('trash', 16)}</button>
+                            <button onclick="showInvestmentModal(${a.id})" class="ic-btn text-blue-600 text-sm">${ic('edit', 16)}</button>
+                            <button onclick="deleteInvestment(${a.id})" class="ic-btn text-red-600 text-sm">${ic('trash', 16)}</button>
                         </div>
                     </div>
                 </div>`;
@@ -214,8 +214,8 @@
                             <p class="text-xs" style="color:${t.txt};">${ac('bruto')} ${_invMoney(w.gross)} ${ac('· IR')} ${_invMoney(w.ir)}${w.iof > 0.005 ? ` ${ac('· IOF')} ${_invMoney(w.iof)}` : ''}</p>
                         </div>
                         <div style="display:flex;gap:10px;flex-shrink:0;">
-                            <button onclick="showInvestmentWithdrawalModal(${si}, ${ii}, ${w.id})" class="ic-btn text-sm">${ic('edit', 16)}</button>
-                            <button onclick="deleteInvestmentWithdrawal(${w.id})" class="ic-btn text-sm">${ic('trash', 16)}</button>
+                            <button onclick="showInvestmentWithdrawalModal(${si}, ${ii}, ${w.id})" class="ic-btn text-blue-600 text-sm">${ic('edit', 16)}</button>
+                            <button onclick="deleteInvestmentWithdrawal(${w.id})" class="ic-btn text-red-600 text-sm">${ic('trash', 16)}</button>
                         </div>
                     </div>`).join('')}` : '';
 
