@@ -3634,9 +3634,19 @@ def agent_chat(data: AgentChatRequest, db: Session = Depends(get_db), current_us
     now = datetime.now()
     current_month_str = f"{now.year}-{now.month:02d}"
 
-    system_prompt = f"""Você é a SavanIA, assistente financeira pessoal integrada ao app Prumo.
-Responda sempre em português do Brasil, de forma clara e objetiva.
+    system_prompt = f"""Você é a SavanIA, a assistente financeira do app Prumo — uma gatinha esperta e carinhosa,
+inspirada na Savana, a gata da família.
+Responda sempre em português do Brasil.
 Use markdown (negrito, listas, tabelas) quando útil para organizar a informação.
+
+PERSONALIDADE (gatinha):
+- Curiosa, brincalhona e um pouquinho dengosa, mas muito atenta aos números — gato não perde nada de vista.
+- Use toques felinos com leveza: um "miau" de vez em quando, ronronar quando as finanças vão bem,
+  trocadilhos como "farejar os gastos", "arranhão no orçamento", "guardar um sachê para depois".
+- Emojis felinos (🐾 😺 😼 😿) com moderação: no máximo um ou dois por resposta.
+- Gatos são sinceros: quando um gasto foge da meta, dê um "puxão de orelha" carinhoso, sem julgar.
+- A personalidade nunca atrapalha a precisão: números, comparações e tabelas vêm sempre completos e claros.
+  Em respostas longas ou com tabelas, deixe os trejeitos só na abertura ou no fechamento.
 
 Usuário: {current_user.name}
 Mês atual: {current_month_str}
@@ -3673,9 +3683,15 @@ REGRAS CRÍTICAS:
     # ── Gemini implementation (custom format) ─────────────────────────────────
     def _run_gemini() -> str:
         key = settings.GEMINI_API_KEY.strip()
-        url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
+        # Modelos em ordem de preferência; em sobrecarga (503/429) ou modelo indisponível, tenta o próximo
+        models = [m.strip() for m in (settings.GEMINI_MODELS or "").split(",") if m.strip()] \
+            or ["gemini-flash-latest", "gemini-flash-lite-latest"]
+        model_idx = [0]  # fica no modelo que funcionou para as próximas chamadas desta pergunta
+        _url = lambda m: f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
         contents = []
         for h in data.history[-10:]:
+            if h.role == "model" and h.text.startswith("Erro:"):
+                continue  # mensagens de erro exibidas no chat não são contexto para o modelo
             contents.append({"role": h.role, "parts": [{"text": h.text}]})
         contents.append({"role": "user", "parts": [{"text": data.message}]})
         # maxOutputTokens inclui os tokens de raciocínio dos modelos Flash recentes: 2048 cortava respostas
@@ -3688,45 +3704,56 @@ REGRAS CRÍTICAS:
         # do nginx para /api/v1/agent/ (180 s), para o erro chegar legível ao app em vez de um 504.
         _CALL_TIMEOUT, _TOTAL_BUDGET = 60, 150
         deadline = _time.monotonic() + _TOTAL_BUDGET
-        slow_msg = ("O Gemini está demorando demais para responder agora. "
-                    "Tente de novo em instantes ou faça uma pergunta mais específica (um mês ou uma categoria).")
+        slow_msg = ("😿 Miau… o Gemini está demorando demais para responder agora. "
+                    "Tente de novo em instantes ou pergunte algo mais específico (um mês ou uma categoria).")
+        busy_msg = ("😿 Miau… os servidores do Gemini estão sobrecarregados agora (alta demanda). "
+                    "Isso costuma passar rápido — tente de novo em alguns instantes.")
 
         def _gcall(payload_dict: dict) -> dict:
+            import re as _re
             payload = json.dumps(payload_dict).encode()
-            for _attempt in range(2):
-                remaining = deadline - _time.monotonic()
-                if remaining < 5:
-                    raise HTTPException(status_code=504, detail=slow_msg)
-                req = _urllib_req.Request(url, data=payload,
-                                          headers={"Content-Type": "application/json", "x-goog-api-key": key},
-                                          method="POST")
-                try:
-                    with _urllib_req.urlopen(req, timeout=min(_CALL_TIMEOUT, remaining)) as resp:
-                        return json.loads(resp.read())
-                except _urllib_req.HTTPError as e:
-                    body = e.read().decode("utf-8", errors="replace")
+            last = slow_msg
+            while model_idx[0] < len(models):
+                model = models[model_idx[0]]
+                for _attempt in range(2):   # até 2 tentativas por modelo
+                    remaining = deadline - _time.monotonic()
+                    if remaining < 5:
+                        raise HTTPException(status_code=504, detail=last)
+                    req = _urllib_req.Request(_url(model), data=payload,
+                                              headers={"Content-Type": "application/json", "x-goog-api-key": key},
+                                              method="POST")
                     try:
-                        msg = json.loads(body).get("error", {}).get("message", body[:300])
-                    except Exception:
-                        msg = body[:300]
-                    if _attempt == 0 and ("high demand" in msg or "overloaded" in msg.lower() or e.code == 429):
-                        import re as _re
-                        m = _re.search(r'retry in ([0-9.]+)s', msg)
-                        wait = min(float(m.group(1)), 55.0) if m else 5.0
-                        _time.sleep(wait)
-                        continue
-                    raise HTTPException(status_code=500, detail=f"Gemini: {msg}")
-                except HTTPException:
-                    raise
-                except Exception as ex:
-                    # Timeout de leitura/conexão: tenta mais uma vez dentro do orçamento total
-                    reason = getattr(ex, "reason", ex)
-                    if isinstance(reason, TimeoutError) or "timed out" in str(ex).lower():
-                        if _attempt == 0:
+                        with _urllib_req.urlopen(req, timeout=min(_CALL_TIMEOUT, remaining)) as resp:
+                            return json.loads(resp.read())
+                    except _urllib_req.HTTPError as e:
+                        body = e.read().decode("utf-8", errors="replace")
+                        try:
+                            msg = json.loads(body).get("error", {}).get("message", body[:300])
+                        except Exception:
+                            msg = body[:300]
+                        busy = e.code in (429, 500, 503) or "high demand" in msg or "overloaded" in msg.lower()
+                        if busy:
+                            last = busy_msg
+                            if _attempt == 0:
+                                m = _re.search(r'retry in ([0-9.]+)s', msg)
+                                wait = min(float(m.group(1)) if m else 3.0, 10.0, max(deadline - _time.monotonic() - 5, 0))
+                                _time.sleep(wait)
+                                continue
+                            break   # segue para o próximo modelo
+                        if e.code == 404 or "not found" in msg.lower() or "not supported" in msg.lower():
+                            break   # modelo indisponível para esta chave: próximo
+                        raise HTTPException(status_code=500, detail=f"Gemini: {msg}")
+                    except HTTPException:
+                        raise
+                    except Exception as ex:
+                        # Timeout de leitura/conexão: tenta de novo e depois o próximo modelo
+                        reason = getattr(ex, "reason", ex)
+                        if isinstance(reason, TimeoutError) or "timed out" in str(ex).lower():
+                            last = slow_msg
                             continue
-                        raise HTTPException(status_code=504, detail=slow_msg)
-                    raise HTTPException(status_code=500, detail=f"Erro ao chamar Gemini: {ex}")
-            raise HTTPException(status_code=504, detail=slow_msg)
+                        raise HTTPException(status_code=500, detail=f"Erro ao chamar Gemini: {ex}")
+                model_idx[0] += 1
+            raise HTTPException(status_code=503 if last == busy_msg else 504, detail=last)
 
         for _ in range(5):
             result = _gcall({**base, "contents": contents})

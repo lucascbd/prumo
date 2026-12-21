@@ -215,7 +215,7 @@
                     <div style="max-width:85%;background:${bg};color:${color};border-radius:${isUser?'18px 18px 4px 18px':'18px 18px 18px 4px'};padding:10px 14px;font-size:14px;line-height:1.5;">${_agentMarkdown(m.text)}</div>
                 </div>`;
             }).join('');
-            container.innerHTML = (intro ? intro.outerHTML : '<div class="agent-intro" style="text-align:center;padding:24px 0 8px;">' + ic('agent', 40) + '<p style="font-size:14px;color:#5f6368;margin-top:8px;">Olá! Eu sou a SavanIA. Posso analisar suas despesas,<br>receitas e metas. O que quer saber?</p></div>') + msgs;
+            container.innerHTML = (intro ? intro.outerHTML : '<div class="agent-intro" style="text-align:center;padding:24px 0 8px;">' + ic('agent', 40) + '<p style="font-size:14px;color:#5f6368;margin-top:8px;">Miau! Eu sou a SavanIA 🐾<br>Posso farejar suas despesas, receitas e metas. O que quer saber?</p></div>') + msgs;
             container.scrollTop = container.scrollHeight;
         }
 
@@ -247,7 +247,7 @@
             container.appendChild(typingDiv);
             container.scrollTop = container.scrollHeight;
             try {
-                const historyToSend = _agentHistory.slice(0, -1);
+                const historyToSend = _agentHistory.slice(0, -1).filter(m => !m.error).map(({ role, text }) => ({ role, text }));
                 const resp = await api(`${API}/agent/chat`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -255,7 +255,7 @@
                 });
                 _agentHistory.push({ role: 'model', text: resp.reply });
             } catch(e) {
-                _agentHistory.push({ role: 'model', text: `Erro: ${e.message || 'Não foi possível contatar a SavanIA.'}` });
+                _agentHistory.push({ role: 'model', error: true, text: `Erro: ${e.message || 'Não foi possível contatar a SavanIA.'}` });
             } finally {
                 typingDiv.remove();
                 btn.disabled = false;

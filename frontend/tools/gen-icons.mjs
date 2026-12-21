@@ -9,7 +9,7 @@ import { pathToFileURL } from 'url';
 const PKG = pathToFileURL(path.resolve(process.argv[2])).href, OUT = process.argv[3];
 const map = {
   home:'Home01', expense:'MoneySend01', income:'MoneyReceive01', bank:'Bank', wallet:'Wallet01',
-  charts:'Analytics01', inflation:'ChartLineData01', reserves:'PiggyBank', agent:'AiChat02',
+  charts:'Analytics01', inflation:'ChartLineData01', reserves:'PiggyBank', agent:'Cat',
   bell:'Notification01', repeat:'Repeat', target:'Target02', card:'CreditCard', bag:'ShoppingBag01',
   balance:'BalanceScale', users:'UserGroup', user:'User', search:'Search01', palette:'PaintBoard',
   edit:'PencilEdit02', trash:'Delete02', close:'Cancel01', refresh:'Reload', drag:'DragDropVertical',
