@@ -545,7 +545,7 @@
                         : `${ic('card', 17)}`;
                     const lockBtn = pm.is_card
                         ? `<button onclick="togglePmClosed(${pm.id})" title="${pm.is_closed ? 'Fatura fechada — clique para abrir' : 'Fatura aberta — clique para fechar'}"
-                            class="${pm.is_closed ? 'ic-lock' : 'ic-unlock'}" style="width:20px;height:20px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">
+                            class="ic-btn ${pm.is_closed ? 'ic-lock' : 'ic-unlock'}" style="width:20px;height:20px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">
                             ${ic(pm.is_closed ? 'lock' : 'unlock', 16, 'opacity:0.85')}
                           </button>`
                         : `<div style="width:20px;height:20px;"></div>`;

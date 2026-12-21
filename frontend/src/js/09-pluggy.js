@@ -38,7 +38,7 @@
                                 : a.payment_method_color
                                     ? `<span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${a.payment_method_color};flex-shrink:0;"></span>`
                                     : '<span style="font-size:11px;color:#5f6368;">—</span>'}
-                            <button onclick="_ofDeleteAccount(${a.id})" style="background:none;border:none;cursor:pointer;color:#d93025;font-size:16px;padding:0 2px;display:flex;">${ic('close', 16)}</button>
+                            <button class="ic-btn" onclick="_ofDeleteAccount(${a.id})" style="background:none;border:none;cursor:pointer;color:#d93025;font-size:16px;padding:0 2px;display:flex;">${ic('close', 16)}</button>
                         </div>
                     </div>
                 `).join('');

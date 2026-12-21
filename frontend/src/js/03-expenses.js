@@ -76,9 +76,9 @@
                                 : `<p class="text-2xl font-bold text-blue-600" style="display:flex;align-items:center;gap:5px;justify-content:flex-end;">R$ ${formatBRL(e.total_amount)} ${pmIconHtml}</p>`
                             }
                             <div class="flex gap-2 justify-end">
-                                ${(_ePm?.is_card && (user.is_admin || e.created_by_user_id === user.id)) ? `<button onclick="postponeExpense(${e.id})" class="text-gray-600 text-sm" title="Jogar pro próximo mês">${ic('next', 16)}</button>` : ''}
-                                ${(user.is_admin || e.created_by_user_id === user.id) ? `<button onclick="editExpense(${e.id})" class="text-blue-600 text-sm">${ic('edit', 16)}</button>` : ''}
-                                ${(user.is_admin || e.created_by_user_id === user.id) ? `<button onclick="deleteItem('expenses', ${e.id})" class="text-red-600 text-sm">${ic('trash', 16)}</button>` : ''}
+                                ${(_ePm?.is_card && (user.is_admin || e.created_by_user_id === user.id)) ? `<button onclick="postponeExpense(${e.id})" class="ic-btn text-gray-600 text-sm" title="Jogar pro próximo mês">${ic('next', 16)}</button>` : ''}
+                                ${(user.is_admin || e.created_by_user_id === user.id) ? `<button onclick="editExpense(${e.id})" class="ic-btn text-blue-600 text-sm">${ic('edit', 16)}</button>` : ''}
+                                ${(user.is_admin || e.created_by_user_id === user.id) ? `<button onclick="deleteItem('expenses', ${e.id})" class="ic-btn text-red-600 text-sm">${ic('trash', 16)}</button>` : ''}
                             </div>
                         </div>
                     </div>
@@ -165,8 +165,8 @@
                         <div class="text-right ml-4 flex flex-col justify-between">
                             <p class="text-2xl font-bold text-blue-600">R$ ${formatBRL(inc.amount)}</p>
                             <div class="flex gap-2 justify-end">
-                                <button onclick="showIncomeModal(${inc.id})" class="text-blue-600 text-sm">${ic('edit', 16)}</button>
-                                <button onclick="deleteItem('income',${inc.id})" class="text-red-600 text-sm">${ic('trash', 16)}</button>
+                                <button onclick="showIncomeModal(${inc.id})" class="ic-btn text-blue-600 text-sm">${ic('edit', 16)}</button>
+                                <button onclick="deleteItem('income',${inc.id})" class="ic-btn text-red-600 text-sm">${ic('trash', 16)}</button>
                             </div>
                         </div>
                     </div>

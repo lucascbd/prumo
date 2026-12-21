@@ -12,7 +12,7 @@ const map = {
   charts:'Analytics01', inflation:'ChartLineData01', reserves:'PiggyBank', agent:'AiChat02',
   bell:'Notification01', repeat:'Repeat', target:'Target02', card:'CreditCard', bag:'ShoppingBag01',
   balance:'BalanceScale', users:'UserGroup', user:'User', search:'Search01', palette:'PaintBoard',
-  edit:'PencilEdit02', trash:'Delete02', close:'Cancel01', refresh:'Refresh', drag:'DragDropVertical',
+  edit:'PencilEdit02', trash:'Delete02', close:'Cancel01', refresh:'Reload', drag:'DragDropVertical',
   chevR:'ArrowRight01', chevL:'ArrowLeft01', shared:'UserMultiple', calendar:'Calendar03',
   pause:'Pause', play:'Play', settings:'Settings02', folder:'Folder01', folderOpen:'FolderOpen',
   image:'Image01', list:'CheckList', xls:'Xls01', hourglass:'Hourglass', ok:'CheckmarkCircle02',

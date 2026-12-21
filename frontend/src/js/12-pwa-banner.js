@@ -48,7 +48,7 @@
         banner.innerHTML = `
             <span style="font-size:20px;flex-shrink:0;margin-top:1px;">${icon}</span>
             <span style="flex:1;">${msg}</span>
-            <button onclick="sessionStorage.setItem('pwa-banner-dismissed','1');this.closest('#pwa-ios-banner').remove();"
+            <button class="ic-btn" onclick="sessionStorage.setItem('pwa-banner-dismissed','1');this.closest('#pwa-ios-banner').remove();"
                     style="background:none;border:none;cursor:pointer;font-size:18px;line-height:1;padding:0 0 0 4px;flex-shrink:0;opacity:0.6;display:flex;">${ic('close', 18)}</button>`;
 
         document.body.appendChild(banner);

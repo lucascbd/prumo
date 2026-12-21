@@ -225,7 +225,7 @@
                             <p style="font-size:12px;color:${subColor};margin:1px 0 0 0;">${ic('calendar', 13, 'margin-top:-2px')} ${freqLabel}</p>
                         </div>
                         <div style="display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;flex-shrink:0;align-items:center;margin-left:6px;">
-                            ${canEdit ? `<button onclick="toggleRecurringEnabled(${r.id})" title="${toggleTitle}" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">${toggleIcon}</button><button onclick="showRecurringModal(${r.id})" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">${ic('edit', 16)}</button><button onclick="deleteRecurring(${r.id})" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">${ic('trash', 16)}</button>` : ''}
+                            ${canEdit ? `<button class="ic-btn" onclick="toggleRecurringEnabled(${r.id})" title="${toggleTitle}" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">${toggleIcon}</button><button class="ic-btn" onclick="showRecurringModal(${r.id})" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">${ic('edit', 16)}</button><button class="ic-btn" onclick="deleteRecurring(${r.id})" style="background:none;border:none;cursor:pointer;font-size:15px;padding:4px 4px;line-height:1;">${ic('trash', 16)}</button>` : ''}
                         </div>
                     </div>`;
                 }).join('');
@@ -461,12 +461,12 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
                         ${pm.is_card ? `<button onclick="togglePmClosed(${pm.id})" title="${pm.is_closed ? 'Fatura fechada — clique para abrir' : 'Fatura aberta — clique para fechar'}"
-                            class="${pm.is_closed ? 'ic-lock' : 'ic-unlock'}" style="background:none;border:none;cursor:pointer;padding:2px;display:flex;align-items:center;justify-content:center;">
+                            class="ic-btn ${pm.is_closed ? 'ic-lock' : 'ic-unlock'}" style="background:none;border:none;cursor:pointer;padding:2px;display:flex;align-items:center;justify-content:center;">
                             ${ic(pm.is_closed ? 'lock' : 'unlock', 18, 'opacity:0.85')}
                         </button>` : ''}
                         ${pm.color ? `<div style="width:20px;height:20px;border-radius:4px;background:${pm.color};flex-shrink:0;"></div>` : ''}
-                        <button onclick="showPaymentMethodModal(${pm.id})" style="background:none;border:none;cursor:pointer;font-size:14px;">${ic('edit', 16)}</button>
-                        <button onclick="deleteItem('payment-methods',${pm.id})" style="background:none;border:none;cursor:pointer;font-size:14px;">${ic('trash', 16)}</button>
+                        <button class="ic-btn" onclick="showPaymentMethodModal(${pm.id})" style="background:none;border:none;cursor:pointer;font-size:14px;">${ic('edit', 16)}</button>
+                        <button class="ic-btn" onclick="deleteItem('payment-methods',${pm.id})" style="background:none;border:none;cursor:pointer;font-size:14px;">${ic('trash', 16)}</button>
                     </div>
                 </div>`;
             }).join('');
@@ -940,12 +940,12 @@
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
                         <div style="width: 20px; height: 20px; border-radius: 4px; background: ${c.color};"></div>
-                        <button onclick="toggleCatVisibility(${c.id})" title="${hidden ? 'Mostrar categoria' : 'Ocultar categoria'}"
+                        <button class="ic-btn" onclick="toggleCatVisibility(${c.id})" title="${hidden ? 'Mostrar categoria' : 'Ocultar categoria'}"
                             style="background: none; border: none; cursor: pointer; padding: 2px; display: flex; align-items: center; opacity: ${hidden ? '0.4' : '0.6'};">
                             ${ic(hidden ? 'viewOff' : 'view', 18)}</button>
                         ${user.is_admin ? `
-                            <button onclick="editCategory(${c.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
-                            <button onclick="deleteItem('categories', ${c.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
+                            <button class="ic-btn" onclick="editCategory(${c.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
+                            <button class="ic-btn" onclick="deleteItem('categories', ${c.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
                         ` : ''}
                     </div>
                 </div>`;
@@ -1010,8 +1010,8 @@
                         </div>
                         ${user.is_admin ? `
                             <div style="display: flex; gap: 8px;">
-                                <button onclick="editProfile(${p.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
-                                <button onclick="deleteItem('profiles', ${p.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
+                                <button class="ic-btn" onclick="editProfile(${p.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
+                                <button class="ic-btn" onclick="deleteItem('profiles', ${p.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
                             </div>
                         ` : ''}
                     </div>
@@ -1080,10 +1080,10 @@
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
                         ${(user.is_admin || u.id === user.id) ? `
-                            <button onclick="editUser(${u.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
+                            <button class="ic-btn" onclick="editUser(${u.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
                         ` : ''}
                         ${user.is_admin && u.id !== user.id ? `
-                            <button onclick="deleteItem('users', ${u.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
+                            <button class="ic-btn" onclick="deleteItem('users', ${u.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>
                         ` : ''}
                     </div>
                 </div>

@@ -462,7 +462,6 @@
             const icon = document.getElementById('ipcaIngestIcon');
             btn.disabled = true;
             icon.style.animation = 'spin 1s linear infinite';
-            icon.style.display = 'inline-block';
             try {
                 const res = await api(`${API}/admin/ipca/ingest`, { method: 'POST' });
                 icon.style.animation = '';

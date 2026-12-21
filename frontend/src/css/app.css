@@ -1499,3 +1499,5 @@
         .ic-unlock { color: #1e8e3e; }
         .dark-mode .ic-lock { color: #f28b82; }
         .dark-mode .ic-unlock { color: #81c995; }
+        /* Botões só com ícone: centraliza o SVG sem depender da linha de texto */
+        .ic-btn { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }

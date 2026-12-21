@@ -18,8 +18,8 @@
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded" style="background:${c.color}"></div>
                         ${user.is_admin ? `
-                            <button onclick="editCategory(${c.id})" class="text-blue-600 text-sm">${ic('edit', 16)}</button>
-                            <button onclick="deleteItem('categories', ${c.id})" class="text-red-600 text-sm">${ic('trash', 16)}</button>
+                            <button onclick="editCategory(${c.id})" class="ic-btn text-blue-600 text-sm">${ic('edit', 16)}</button>
+                            <button onclick="deleteItem('categories', ${c.id})" class="ic-btn text-red-600 text-sm">${ic('trash', 16)}</button>
                         ` : ''}
                     </div>
                 </div>
@@ -92,8 +92,8 @@
                         </div>
                         ${user.is_admin ? `
                             <div class="flex gap-2">
-                                <button onclick="editProfile(${p.id})" class="text-blue-600 text-sm">${ic('edit', 16)}</button>
-                                <button onclick="deleteItem('profiles', ${p.id})" class="text-red-600 text-sm">${ic('trash', 16)}</button>
+                                <button onclick="editProfile(${p.id})" class="ic-btn text-blue-600 text-sm">${ic('edit', 16)}</button>
+                                <button onclick="deleteItem('profiles', ${p.id})" class="ic-btn text-red-600 text-sm">${ic('trash', 16)}</button>
                             </div>
                         ` : ''}
                     </div>
@@ -158,9 +158,9 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="editUser(${u.id})" class="text-blue-600 text-lg">${ic('edit', 16)}</button>
+                        <button onclick="editUser(${u.id})" class="ic-btn text-blue-600 text-lg">${ic('edit', 16)}</button>
                         ${u.id !== user.id ? `
-                            <button onclick="deleteItem('users', ${u.id})" class="text-red-600 text-lg">${ic('trash', 16)}</button>
+                            <button onclick="deleteItem('users', ${u.id})" class="ic-btn text-red-600 text-lg">${ic('trash', 16)}</button>
                         ` : ''}
                     </div>
                 </div>
