@@ -344,12 +344,9 @@
                                                                                                 </span>
                                                                                             `;
                                                                                         } else {
-                                                                                            const baseDate = new Date(expense.date + 'T12:00:00');
-                                                                                            const parcelaDate = new Date(baseDate);
-                                                                                            parcelaDate.setMonth(parcelaDate.getMonth() + parcela - 1);
                                                                                             return `
                                                                                                 <span class="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded inline-block mr-1 mb-1">
-                                                                                                    (${parcela}/${expense.installments}): ${parcelaDate.toISOString().substring(0, 7)}
+                                                                                                    (${parcela}/${expense.installments}): ${_installmentMonth(expense.splits, expense.expense_date || expense.date, parcela)}
                                                                                                 </span>
                                                                                             `;
                                                                                         }
@@ -409,7 +406,7 @@
                             if (!groupedByCategory[split.expense_category]) groupedByCategory[split.expense_category] = { category: split.expense_category, category_emoji: split.category_emoji, expenses: {} };
                             const eid = `${split.expense_id}`;
                             if (!groupedByCategory[split.expense_category].expenses[eid]) {
-                                groupedByCategory[split.expense_category].expenses[eid] = { id: split.expense_id, description: split.expense_description, date: split.original_date || split.expense_date, original_date: split.original_date || split.expense_date, profile_name: split.expense_profile_name, installments: split.expense_installments, total_amount: split.expense_total_amount, payment_method_id: split.expense_payment_method_id, splits: [] };
+                                groupedByCategory[split.expense_category].expenses[eid] = { id: split.expense_id, description: split.expense_description, date: split.original_date || split.expense_date, expense_date: split.expense_date, original_date: split.original_date || split.expense_date, profile_name: split.expense_profile_name, installments: split.expense_installments, total_amount: split.expense_total_amount, payment_method_id: split.expense_payment_method_id, splits: [] };
                             }
                             groupedByCategory[split.expense_category].expenses[eid].splits.push(split);
                         });
@@ -462,9 +459,7 @@
                                                                             if (sp) {
                                                                                 return '<span class="text-xs text-gray-600 bg-blue-50 px-2 py-1 rounded inline-block mr-1 mb-1">(' + sp.installment_number + '/' + exp.installments + '): ' + sp.due_date.substring(0,7) + '</span>';
                                                                             } else {
-                                                                                const bd = new Date(exp.date + 'T12:00:00');
-                                                                                bd.setMonth(bd.getMonth() + num - 1);
-                                                                                return '<span class="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded inline-block mr-1 mb-1">(' + num + '/' + exp.installments + '): ' + bd.toISOString().substring(0,7) + '</span>';
+                                                                                return '<span class="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded inline-block mr-1 mb-1">(' + num + '/' + exp.installments + '): ' + _installmentMonth(exp.splits, exp.expense_date || exp.date, num) + '</span>';
                                                                             }
                                                                         }).join('')}
                                                                     </div>

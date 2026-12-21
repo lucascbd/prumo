@@ -212,6 +212,20 @@
         const updateBarChartFiltersDebounced= debounce(() => updateBarChartFilters(), 250);
 
         // Helpers para métodos de pagamento
+        // Mês (YYYY-MM) da parcela `num` quando o split dela não veio na resposta.
+        // Ancora num split real (mesmo vencimento do backend) e soma só meses: somar meses
+        // numa data dia 31 com Date.setMonth estoura para o mês seguinte (31/03 + 1 = 01/05).
+        function _installmentMonth(splits, expenseDate, num) {
+            const ym = (y, m0) => `${y + Math.floor(m0 / 12)}-${String(((m0 % 12) + 12) % 12 + 1).padStart(2, '0')}`;
+            const ref = (splits || []).find(s => s.due_date && s.installment_number);
+            if (ref) {
+                const [y, m] = ref.due_date.split('-').map(Number);
+                return ym(y, m - 1 + num - ref.installment_number);
+            }
+            if (!expenseDate) return '';
+            const [y, m] = expenseDate.split('-').map(Number);
+            return ym(y, m - 1 + num - 1);
+        }
         function pmById(id) { return byId(paymentMethods, id) || null; }
         function userPms(userId) { return paymentMethods.filter(pm => pm.user_id === userId); }
         function activePms(userId) { return paymentMethods.filter(pm => pm.user_id === userId && pm.is_active !== false); }
