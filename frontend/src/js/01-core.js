@@ -285,7 +285,12 @@
                     const json = JSON.parse(text);
                     message = json.detail || json.message || message;
                 } catch (e) {
-                    if (text) message = text;
+                    // Página HTML de erro (Cloudflare 52x, nginx 502/504…): não despeja o HTML na tela
+                    if (/^\s*</.test(text)) {
+                        message = [502, 503, 504, 520, 521, 522, 523, 524].includes(res.status)
+                            ? `O servidor demorou demais ou está indisponível (erro ${res.status}). Tente de novo em instantes.`
+                            : `Erro ${res.status} no servidor.`;
+                    } else if (text) message = text;
                 }
                 throw new Error(message);
             }

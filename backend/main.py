@@ -3584,6 +3584,43 @@ def _agent_historical_inflation(start_date: str, end_date: str, db, category_nam
     return {"periodo": f"{start_date} a {end_date}", "fonte": "IBGE/SIDRA", "dados": data}
 
 
+def _agent_investments_summary(db: Session, user: User) -> dict:
+    """Resumo compacto da aba Reservas para o agente (mesmo cálculo do /investments/summary)."""
+    s = investments_summary(db=db, current_user=user)
+    r2 = lambda v: round(float(v), 2) if v is not None else None
+    if not s["sections"]:
+        return {"observacao": "O usuário não tem aplicações cadastradas na aba Reservas."}
+    institutions = []
+    for sec in s["sections"]:
+        for i in sec["institutions"]:
+            active = [a for a in i["applications"] if a.get("started") and not a.get("closed_date") and not a.get("matured_date")]
+            institutions.append({
+                "tipo": sec["investment_type"], "instituicao": i["institution"],
+                "aplicado": r2(i["applied"]), "valor_bruto": r2(i["gross_value"]), "rendimento_bruto": r2(i["gain"]),
+                "ir": r2(i["ir"]), "iof": r2(i["iof"]), "valor_liquido": r2(i["net_value"]),
+                "ganho_liquido_real_acumulado": r2(i["var_net"]),
+                "rendimento_liquido_real_ultimo_mes_ipca": r2(i["available"]),
+                "aplicacoes_ativas": [{"data": a["application_date"], "valor": r2(a["amount"]), "pct_cdi": r2(a["cdi_pct"]),
+                                       "vencimento": a.get("maturity_date"), "valor_liquido": r2(a.get("net_value"))}
+                                      for a in active],
+                "resgates": [{"data": w["withdrawal_date"], "valor": r2(w["amount"])} for w in i["withdrawals"][:12]],
+            })
+    months = [{"mes": m["month"], "rendimento_liquido": r2(m.get("net_yield")), "capital_medio": r2(m.get("avg_capital")),
+               "selic_pct": r2(m.get("selic")), "ipca_pct": r2(m.get("ipca")),
+               "rendimento_acima_ipca": r2(m.get("above_inflation"))} for m in s["months"][-12:]]
+    return {
+        "hoje": s["today"],
+        "totais": {"aplicado": r2(sum(i["aplicado"] for i in institutions)),
+                   "valor_liquido": r2(sum(i["valor_liquido"] for i in institutions)),
+                   "ganho_liquido_real_acumulado": r2(sum(i["ganho_liquido_real_acumulado"] for i in institutions))},
+        "instituicoes": institutions,
+        "ultimos_12_meses": months,
+        "selic_atual_aa_pct": s["selic_last_annual"], "selic_data": s["selic_last_date"],
+        "ipca_12m_pct": r2(s["ipca_12m"]), "ultimo_mes_com_ipca": s["ipca_last_month"],
+        "observacao": "Valores em R$. 'rendimento_acima_ipca' = rendimento líquido do mês descontada a inflação.",
+    }
+
+
 # ── Gemini tools declaration ──────────────────────────────────────────────────
 
 _AGENT_TOOLS = [{"function_declarations": [
@@ -3611,6 +3648,11 @@ _AGENT_TOOLS = [{"function_declarations": [
                        "properties": {"start_date": {"type": "string", "description": "Data inicial YYYY-MM"},
                                       "end_date":   {"type": "string", "description": "Data final YYYY-MM"}},
                        "required": ["start_date", "end_date"]}
+    },
+    {
+        "name": "get_investments_summary",
+        "description": "Retorna as reservas/investimentos do usuário (aba Reservas): por instituição o valor aplicado, bruto, IR, líquido, ganho líquido real e aplicações ativas (% do CDI, vencimento); os últimos 12 meses de rendimento com Selic e IPCA; Selic atual e IPCA 12 meses. Use para qualquer pergunta sobre reservas, investimentos, CDB, rendimento ou aplicações.",
+        "parameters": {"type": "object", "properties": {}}
     },
     {
         "name": "get_historical_inflation",
@@ -3656,6 +3698,7 @@ Você tem acesso a ferramentas para consultar o banco de dados financeiro comple
 - get_monthly_expenses(year, month): despesas totais e por categoria de um único mês específico
 - get_expenses_by_category(category_name, start_date, end_date): evolução de uma categoria ao longo do tempo
 - get_historical_inflation(start_date, end_date, category_name?): IPCA mensal; com category_name busca o código IPCA mapeado para aquela categoria do app
+- get_investments_summary(): reservas/investimentos (aba Reservas) — use para qualquer pergunta sobre reservas, CDB, aplicações ou rendimentos
 
 REGRAS CRÍTICAS:
 1. Para qualquer análise geral ou que envolva múltiplas categorias, chame get_financial_summary PRIMEIRO — ele retorna tudo de uma vez, incluindo IPCA já correlacionado por categoria.
@@ -3674,6 +3717,8 @@ REGRAS CRÍTICAS:
             elif name == "get_historical_inflation":
                 return _agent_historical_inflation(str(args["start_date"]), str(args["end_date"]), db,
                                                    str(args.get("category_name", "")))
+            elif name == "get_investments_summary":
+                return _agent_investments_summary(db, current_user)
             elif name == "get_financial_summary":
                 return _agent_financial_summary(str(args["start_date"]), str(args["end_date"]), current_user.id, db)
             return {"erro": f"Ferramenta '{name}' não reconhecida."}
@@ -3700,9 +3745,9 @@ REGRAS CRÍTICAS:
                 "generationConfig": {"temperature": 0.7, "maxOutputTokens": 8192}}
 
         # Uma pergunta pode exigir várias idas ao Gemini (ferramentas). Cada chamada tem até
-        # _CALL_TIMEOUT s e a conversa inteira até _TOTAL_BUDGET s — abaixo do proxy_read_timeout
-        # do nginx para /api/v1/agent/ (180 s), para o erro chegar legível ao app em vez de um 504.
-        _CALL_TIMEOUT, _TOTAL_BUDGET = 60, 150
+        # _CALL_TIMEOUT s e a pergunta inteira até _TOTAL_BUDGET s — abaixo do limite de 100 s do
+        # Cloudflare (erro 524) e do proxy_read_timeout do nginx, para o erro chegar legível ao app.
+        _CALL_TIMEOUT, _TOTAL_BUDGET = 40, 85
         deadline = _time.monotonic() + _TOTAL_BUDGET
         slow_msg = ("😿 Miau… o Gemini está demorando demais para responder agora. "
                     "Tente de novo em instantes ou pergunte algo mais específico (um mês ou uma categoria).")
