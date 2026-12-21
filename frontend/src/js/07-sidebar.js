@@ -1067,8 +1067,7 @@
                 <div class="user-item" data-id="${u.id}" style="background: #f1f3f4; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                     <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
                         ${user.is_admin ? '<span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px; flex-shrink: 0;">' + ic('drag', 18) + '</span>' : ''}
-                        <span style="font-size: 1.25rem; flex-shrink: 0;">${uicon(u.emoji || 'hgi:User')}</span>
-                        <div style="width: 16px; height: 16px; border-radius: 4px; background: ${u.color || '#3B82F6'}; flex-shrink: 0;"></div>
+                        <span class="cat-opt-icon" style="font-size: 1.5rem; line-height: 1; display: inline-flex; flex-shrink: 0; color: ${u.color || '#3B82F6'};">${uicon(u.emoji || 'hgi:User')}</span>
                         <div style="min-width: 0;">
                             <p style="font-weight: 500; margin: 0; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                 ${u.name}
