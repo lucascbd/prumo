@@ -28,10 +28,9 @@ COPY migrations/ ./migrations/
 
 COPY seeds/ ./seeds/
 
-# Criar diretório de ícones e copiar os ícones iniciais (library + system)
-RUN mkdir -p /app/icons/library /app/icons/system /app/icons/uploads
+# Criar diretório de ícones e copiar os ícones iniciais (library)
+RUN mkdir -p /app/icons/library /app/icons/uploads
 COPY icons/library/ /app/icons/library/
-COPY icons/system/  /app/icons/system/
 
 EXPOSE 8000
 

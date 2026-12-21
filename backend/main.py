@@ -164,7 +164,6 @@ app = FastAPI(title=settings.APP_NAME, version=settings.APP_VERSION)
 # Servir ícones como arquivos estáticos
 _ICONS_DIR = "/app/icons"
 os.makedirs(f"{_ICONS_DIR}/library", exist_ok=True)
-os.makedirs(f"{_ICONS_DIR}/system", exist_ok=True)
 app.mount("/icons", StaticFiles(directory=_ICONS_DIR), name="icons")
 
 # CORS
