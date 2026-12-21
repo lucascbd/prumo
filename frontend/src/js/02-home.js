@@ -270,7 +270,7 @@
                                                 <!-- Cabeçalho da Categoria -->
                                                 <div class="bg-gray-100 p-4 flex justify-between items-center">
                                                     <div class="flex items-center gap-3 flex-1">
-                                                        <span class="text-2xl">${uicon(categoryGroup.category_emoji)}</span>
+                                                        <span class="text-2xl" style="display:inline-flex;">${catIcon(categoryGroup.category_emoji, catColor(categoryGroup.category_name || categoryGroup.category || categoryGroup.category_emoji))}</span>
                                                         <div>
                                                             <p class="font-bold text-lg">${categoryGroup.category}</p>
                                                             <p class="text-xs text-gray-600">${expensesArray.length} despesa(s)</p>
@@ -434,7 +434,7 @@
                                         const catBal = expArr.reduce((s, e) => s + e.splits.reduce((ss, sp) => ss + parseFloat(sp.balance), 0), 0);
                                         return `<div class="border rounded-lg overflow-hidden">
                                             <div class="bg-gray-100 p-4 flex justify-between items-center">
-                                                <div class="flex items-center gap-3 flex-1"><span class="text-2xl">${uicon(cg.category_emoji)}</span><div><p class="font-bold text-lg">${cg.category}</p><p class="text-xs text-gray-600">${expArr.length} despesa(s)</p></div></div>
+                                                <div class="flex items-center gap-3 flex-1"><span class="text-2xl" style="display:inline-flex;">${catIcon(cg.category_emoji, catColor(cg.category || cg.category_emoji))}</span><div><p class="font-bold text-lg">${cg.category}</p><p class="text-xs text-gray-600">${expArr.length} despesa(s)</p></div></div>
                                                 <div class="text-right"><p class="font-bold text-lg">R$ ${formatBRL(catTotal)}</p><p class="text-xs font-bold ${catBal >= 0 ? 'text-green-600' : 'text-red-600'}">${catBal >= 0 ? '+' : ''}R$ ${formatBRL(catBal)}</p></div>
                                             </div>
                                             <details class="group">

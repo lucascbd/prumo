@@ -447,6 +447,12 @@
                 ? _tipRow(uicon(c.emoji, '16px'), '', c.total, c.color)
                 : _tipRow(_tipDot(c.color), name, c.total, c.color);
         }
+        // Tooltip de fatia (pizza/rosca): ícone na cor da categoria + nome + valor (%)
+        function _tipPie(icon, color, name, value, pct) {
+            return `<div style="display:flex;align-items:center;gap:8px;">${catIcon(icon, color, '16px')}`
+                + `<span style="font-weight:600;">${name}</span>`
+                + `<span style="margin-left:8px;font-variant-numeric:tabular-nums;">R$ ${formatBRL(value)} <span style="opacity:.7;">(${pct}%)</span></span></div>`;
+        }
         function _tipTitle(t) { return `<div style="font-weight:700;margin-bottom:3px;">${t}</div>`; }
 
         // Oculta tooltips externos ao rolar ou trocar de aba (evita tooltip "voando")
@@ -454,7 +460,7 @@
         let _suppressTooltipTimer = null;
         function _hideCustomTooltips() {
             // Sem cache: os elementos são criados sob demanda em showChartTooltip
-            ['inflTooltip','catInflTooltip','pvTooltip','mvmTooltip','dailyTooltip','dailyAccTooltip'].forEach(id => {
+            ['inflTooltip','catInflTooltip','pvTooltip','mvmTooltip','dailyTooltip','dailyAccTooltip','donutTooltip','pieTooltip'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.style.opacity = '0';
             });
@@ -610,7 +616,7 @@
                 document.getElementById('inflCatContainer').innerHTML =
                     '<label class="flex items-center gap-2 py-1 hover:bg-blue-50 cursor-pointer px-2 rounded font-medium border-b mb-1 pb-2"><input type="checkbox" id="inflCatAll" ' + (_allCatSel ? 'checked' : '') + ' onchange="toggleAllInflCats(this.checked)"><span style="display:flex;">' + ic('list', 16) + '</span><span class="text-sm">Todas</span></label>' +
                     _availCats.map(c =>
-                        '<label class="flex items-center gap-2 py-1 hover:bg-gray-100 cursor-pointer px-2 rounded"><input type="checkbox" class="infl-cat-cb" value="' + c.id + '" ' + (inflSelectedCatIds.includes(c.id) ? 'checked' : '') + ' onchange="toggleInflCat(' + c.id + ')"><span>' + uicon(c.icon || 'hgi:Folder01') + '</span><span class="text-sm truncate">' + c.name + '</span></label>'
+                        '<label class="flex items-center gap-2 py-1 hover:bg-gray-100 cursor-pointer px-2 rounded"><input type="checkbox" class="infl-cat-cb" value="' + c.id + '" ' + (inflSelectedCatIds.includes(c.id) ? 'checked' : '') + ' onchange="toggleInflCat(' + c.id + ')">' + catIcon(c.icon, c.color || catColor(c.id)) + '<span class="text-sm truncate">' + c.name + '</span></label>'
                     ).join('');
                 updateInflCatText();
 
@@ -784,7 +790,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                             sorted.forEach(dp => {
                                                 const ds = dp.dataset;
                                                 const rate = ds._monthlyRates?.[dp.dataIndex] ?? 0;
-                                                html += `<div style="margin:1px 0;"><b>${uicon(ds._icon)} ${ds._name}</b> - Acum.: <span style="color:${nc};">${fmtPct(dp.parsed.y)}%</span> Mês: <span style="color:${nc};">${fmtPct(rate)}%</span></div>`;
+                                                html += `<div style="margin:1px 0;"><b style="display:inline-flex;align-items:center;gap:4px;">${catIcon(ds._icon, ds.borderColor)} ${ds._name}</b> - Acum.: <span style="color:${nc};">${fmtPct(dp.parsed.y)}%</span> Mês: <span style="color:${nc};">${fmtPct(rate)}%</span></div>`;
                                             });
                                             return html;
                                         });
@@ -922,14 +928,14 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                     }
                                 },
                                 tooltip: {
-                                    callbacks: {
-                                        label: ctx => {
-                                            const d = donutData[ctx.dataIndex];
-                                            const posTotal = donutData.reduce((s, x) => s + x.avg, 0);
-                                            const pct = posTotal > 0 ? ((d.avg / posTotal) * 100).toFixed(1) : '0';
-                                            return `${isHgi(d.icon) ? d.name : d.icon}: R$ ${formatBRL(d.avg)} (${pct}%)`;
-                                        }
-                                    }
+                                    enabled: false,
+                                    external: ({ chart, tooltip }) => showChartTooltip('donutTooltip', chart, tooltip, () => {
+                                        const d = donutData[tooltip.dataPoints?.[0]?.dataIndex];
+                                        if (!d) return '';
+                                        const posTotal = donutData.reduce((s, x) => s + x.avg, 0);
+                                        const pct = posTotal > 0 ? ((d.avg / posTotal) * 100).toFixed(1) : '0';
+                                        return _tipPie(d.icon, d.color, d.name, d.avg, pct);
+                                    })
                                 }
                             }
                         },
@@ -1031,7 +1037,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                                 const precoCor = d.efeito_preco === 0 ? numColor : (d.efeito_preco < 0 ? '#34a853' : '#ea4335');
                                                 const volumeCor = d.efeito_volume === 0 ? numColor : (d.efeito_volume < 0 ? '#34a853' : '#ea4335');
                                                 const hr = `<div style="border-top:1px solid ${dark?'#5f6368':'#dadce0'};margin:5px 0;"></div>`;
-                                                let html = `<div style="font-weight:600;margin-bottom:4px;">${uicon(d.icon)} ${d.name}</div>`;
+                                                let html = `<div style="font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:4px;">${d.category_id ? catIcon(d.icon, catColor(d.category_id)) : uicon(d.icon)} ${d.name}</div>`;
                                                 html += `<div><b>Preço:</b> <span style="color:${precoCor}">${fmtSign(d.efeito_preco)}R$ ${formatBRL(Math.abs(d.efeito_preco))} (${fmtSign(d.efeito_preco)}${fmtPct(Math.abs(d.efeito_preco_pct),1)}%)</span></div>`;
                                                 html += `<div><b>Volume:</b> <span style="color:${volumeCor}">${fmtSign(d.efeito_volume)}R$ ${formatBRL(Math.abs(d.efeito_volume))} (${fmtSign(d.efeito_volume)}${fmtPct(Math.abs(d.efeito_volume_pct),1)}%)</span></div>`;
                                                 if (d.avg_spend_last != null) {
@@ -1079,7 +1085,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                     }
                                 }
                             },
-                            plugins: [window.ChartDataLabels, uiconAxisPlugin('y', i => rows[i]?.icon, () => textColor, isMobile ? 16 : 18)].filter(Boolean)
+                            plugins: [window.ChartDataLabels, uiconAxisPlugin('y', i => rows[i]?.icon, i => rows[i]?.category_id ? catColor(rows[i].category_id) : textColor, isMobile ? 16 : 18)].filter(Boolean)
                         });
                     }
                 } else {
@@ -1225,7 +1231,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                         const precoCor = d.efeito_preco === 0 ? numColor : (d.efeito_preco < 0 ? '#34a853' : '#ea4335');
                                         const volumeCor = d.efeito_volume === 0 ? numColor : (d.efeito_volume < 0 ? '#34a853' : '#ea4335');
                                         const hr = `<div style="border-top:1px solid ${dark?'#5f6368':'#dadce0'};margin:5px 0;"></div>`;
-                                        let html = `<div style="font-weight:600;margin-bottom:4px;">${uicon(d.icon)} ${d.name}</div>`;
+                                        let html = `<div style="font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:4px;">${d.category_id ? catIcon(d.icon, catColor(d.category_id)) : uicon(d.icon)} ${d.name}</div>`;
                                         html += `<div style="font-size:11px;color:${numColor};margin-bottom:4px;">${fmtMonthLabel(monthB)} ${ic('next', 12, 'margin-top:-2px')} ${fmtMonthLabel(monthA)}</div>`;
                                         html += `<div><b>Preço:</b> <span style="color:${precoCor}">${fmtSign(d.efeito_preco)}R$ ${formatBRL(Math.abs(d.efeito_preco))} (${fmtSign(d.efeito_preco)}${fmtPct(Math.abs(d.efeito_preco_pct),1)}%)</span></div>`;
                                         html += `<div><b>Volume:</b> <span style="color:${volumeCor}">${fmtSign(d.efeito_volume)}R$ ${formatBRL(Math.abs(d.efeito_volume))} (${fmtSign(d.efeito_volume)}${fmtPct(Math.abs(d.efeito_volume_pct),1)}%)</span></div>`;
@@ -1273,7 +1279,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                             }
                         }
                     },
-                    plugins: [window.ChartDataLabels, uiconAxisPlugin('y', i => rows[i]?.icon, () => textColor, isMobile ? 16 : 18)].filter(Boolean)
+                    plugins: [window.ChartDataLabels, uiconAxisPlugin('y', i => rows[i]?.icon, i => rows[i]?.category_id ? catColor(rows[i].category_id) : textColor, isMobile ? 16 : 18)].filter(Boolean)
                 });
             } catch (err) {
                 console.error('Erro ao carregar gráfico MvM:', err);
@@ -1396,7 +1402,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                         <input type="checkbox" class="cat-filter" value="${c.id}"
                                ${selectedCatIds.includes(c.id) ? 'checked' : ''}
                                onchange="toggleCatFilter(${c.id})">
-                        <span>${uicon(c.icon || 'hgi:Folder01')}</span>
+                        ${catIcon(c.icon, c.color)}
                         <span class="text-sm truncate">${c.name}</span>
                     </label>
                 `).join('');
@@ -1551,15 +1557,14 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                 }
                             },
                             tooltip: {
-                                callbacks: {
-                                    label: function(context) {
-                                        const value = context.parsed;
-                                        const posTotal = positiveData.reduce((s, d) => s + d.total, 0);
-                                        const percentage = posTotal > 0 ? ((value / posTotal) * 100).toFixed(1) : '0';
-                                        const emoji = positiveData[context.dataIndex]?.emoji || 'hgi:Folder01';
-                                        return `${isHgi(emoji) ? positiveData[context.dataIndex].name : emoji}: R$ ${formatBRL(value)} (${percentage}%)`;
-                                    }
-                                }
+                                enabled: false,
+                                external: ({ chart, tooltip }) => showChartTooltip('pieTooltip', chart, tooltip, () => {
+                                    const d = positiveData[tooltip.dataPoints?.[0]?.dataIndex];
+                                    if (!d) return '';
+                                    const posTotal = positiveData.reduce((s, x) => s + x.total, 0);
+                                    const pct = posTotal > 0 ? ((d.total / posTotal) * 100).toFixed(1) : '0';
+                                    return _tipPie(d.emoji, d.color, d.name, d.total, pct);
+                                })
                             }
                         }
                     },
@@ -1664,7 +1669,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                     ` + availableCats.map(c=>`
                         <label class="flex items-center gap-2 py-1 hover:bg-gray-100 cursor-pointer px-2 rounded">
                             <input type="checkbox" class="daily-cat-filter" value="${c.id}" ${selectedDailyCatIds.includes(c.id)?'checked':''} onchange="toggleDailyCatFilter(${c.id})">
-                            <span>${uicon(c.icon||'hgi:Folder01')}</span><span class="text-sm truncate">${c.name}</span>
+                            ${catIcon(c.icon, c.color)}<span class="text-sm truncate">${c.name}</span>
                         </label>
                     `).join('');
                     updateDailyCatFilterText();

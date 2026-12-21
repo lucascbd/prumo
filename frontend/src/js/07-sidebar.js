@@ -217,7 +217,7 @@
                     return `<div class="target-item" style="background: #f1f3f4;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,0.1);opacity:${cardOpacity};">
                         <div style="flex:1;min-width:0;">
                             <div style="display:flex;align-items:baseline;gap:6px;min-width:0;">
-                                <p style="font-weight:600;font-size:14px;color:${textColor};margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">${uicon(r.category_emoji||'hgi:Folder01')} ${r.description}</p>
+                                <p style="font-weight:600;font-size:14px;color:${textColor};margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;"><span style="display:inline-flex;vertical-align:-0.15em;margin-right:2px;">${catIcon(r.category_emoji, catColor(r.category_id))}</span> ${r.description}</p>
                                 <p style="font-size:13px;font-weight:600;margin:0;white-space:nowrap;flex-shrink:0;color:${isDark?'#8ab4f8':'#1a73e8'} !important;">R$ ${formatBRL(r.total_amount)}</p>
                             </div>
                             <p style="font-size:12px;color:${subColor};margin:1px 0 0 0;">${profLabel}</p>

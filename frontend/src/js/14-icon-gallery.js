@@ -138,6 +138,18 @@
         };
         // Plugin para eixo com ícones: o tick reserva o espaço e o plugin desenha o ícone por cima
         window.UICON_TICK_SPACER = '\u2003\u2002';
+        // Cor da categoria por id, nome ou ícone (nas respostas da API nem sempre vem a cor)
+        window.catColor = function(key, fallback = '#5f6368') {
+            const list = typeof categories !== 'undefined' ? categories : [];
+            const c = typeof key === 'number' ? list.find(x => x.id === key)
+                : list.find(x => x.name === key) || list.find(x => x.icon && x.icon === key);
+            return c?.color || fallback;
+        };
+        // Ícone de categoria na cor da categoria (emoji mantém as próprias cores).
+        // color com !important inline vence as regras de dark mode que forçam a cor dos spans.
+        window.catIcon = function(icon, color, size = '1em') {
+            return `<span class="cat-opt-icon" style="display:inline-flex;align-items:center;line-height:1;flex-shrink:0;color:${color || '#5f6368'} !important;">${uicon(icon || 'hgi:Folder01', size)}</span>`;
+        };
         window.uiconAxisPlugin = (axis, getIcon, getColor, px) => ({
             id: 'uiconAxis_' + axis,
             afterDraw(chart) {

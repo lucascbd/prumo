@@ -9,7 +9,7 @@
                 <div class="bg-white rounded-lg shadow p-4 mb-3 flex justify-between items-center category-item" data-id="${c.id}">
                     <div class="flex items-center gap-3 flex-1">
                         ${user.is_admin ? '<span class="text-2xl text-gray-400 cursor-move" style="cursor: grab; padding: 8px; margin: -8px;">' + ic('drag', 18) + '</span>' : ''}
-                        <span class="text-3xl">${uicon(c.icon || 'hgi:Folder01')}</span>
+                        <span class="text-3xl" style="display:inline-flex;">${catIcon(c.icon, c.color)}</span>
                         <div>
                             <p class="font-bold">${c.name}</p>
                             <p class="text-sm text-gray-600">${c.description || ''}</p>
