@@ -224,11 +224,8 @@
         let _totalExpensesValue = 'R$ 0,00';
         function _updateTotalVisibilityIcon() {
             const visible = localStorage.getItem('totalExpensesVisible') !== 'false';
-            const dark = document.body.classList.contains('dark-mode');
             const icon = document.getElementById('totalVisibilityIcon');
-            if (icon) icon.src = visible
-                ? (dark ? '/icons/system/seen-white.png'   : '/icons/system/seen-black.png')
-                : (dark ? '/icons/system/unseen-white.png' : '/icons/system/unseen-black.png');
+            if (icon) icon.innerHTML = ic(visible ? 'view' : 'viewOff', 20);
         }
         function _setTotalExpenses(val) {
             _totalExpensesValue = val;
@@ -548,8 +545,8 @@
                         : `${ic('card', 17)}`;
                     const lockBtn = pm.is_card
                         ? `<button onclick="togglePmClosed(${pm.id})" title="${pm.is_closed ? 'Fatura fechada — clique para abrir' : 'Fatura aberta — clique para fechar'}"
-                            style="width:20px;height:20px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">
-                            <img src="/icons/system/${pm.is_closed ? 'lock' : 'unlock'}.png" style="width:16px;height:16px;object-fit:contain;opacity:0.65;">
+                            class="${pm.is_closed ? 'ic-lock' : 'ic-unlock'}" style="width:20px;height:20px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">
+                            ${ic(pm.is_closed ? 'lock' : 'unlock', 16, 'opacity:0.85')}
                           </button>`
                         : `<div style="width:20px;height:20px;"></div>`;
                     return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;">

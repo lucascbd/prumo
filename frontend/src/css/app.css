@@ -1494,3 +1494,8 @@
         .dark-mode #modalContainer [style*="background:#d2e3fc"] > span {
             color: #e8eaed !important;
         }
+        /* Cadeado da fatura: fechada = vermelho, aberta = verde */
+        .ic-lock { color: #d93025; }
+        .ic-unlock { color: #1e8e3e; }
+        .dark-mode .ic-lock { color: #f28b82; }
+        .dark-mode .ic-unlock { color: #81c995; }

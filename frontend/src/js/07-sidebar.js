@@ -461,8 +461,8 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
                         ${pm.is_card ? `<button onclick="togglePmClosed(${pm.id})" title="${pm.is_closed ? 'Fatura fechada — clique para abrir' : 'Fatura aberta — clique para fechar'}"
-                            style="background:none;border:none;cursor:pointer;padding:2px;display:flex;align-items:center;justify-content:center;">
-                            <img src="/icons/system/${pm.is_closed ? 'lock' : 'unlock'}.png" style="width:18px;height:18px;object-fit:contain;opacity:0.7;">
+                            class="${pm.is_closed ? 'ic-lock' : 'ic-unlock'}" style="background:none;border:none;cursor:pointer;padding:2px;display:flex;align-items:center;justify-content:center;">
+                            ${ic(pm.is_closed ? 'lock' : 'unlock', 18, 'opacity:0.85')}
                         </button>` : ''}
                         ${pm.color ? `<div style="width:20px;height:20px;border-radius:4px;background:${pm.color};flex-shrink:0;"></div>` : ''}
                         <button onclick="showPaymentMethodModal(${pm.id})" style="background:none;border:none;cursor:pointer;font-size:14px;">${ic('edit', 16)}</button>
@@ -942,7 +942,7 @@
                         <div style="width: 20px; height: 20px; border-radius: 4px; background: ${c.color};"></div>
                         <button onclick="toggleCatVisibility(${c.id})" title="${hidden ? 'Mostrar categoria' : 'Ocultar categoria'}"
                             style="background: none; border: none; cursor: pointer; padding: 2px; display: flex; align-items: center; opacity: ${hidden ? '0.4' : '0.6'};">
-                            <img src="${hidden ? '/icons/system/unseen-black.png' : '/icons/system/seen-black.png'}" class="dark-invert-icon" style="width:18px;height:18px;"></button>
+                            ${ic(hidden ? 'viewOff' : 'view', 18)}</button>
                         ${user.is_admin ? `
                             <button onclick="editCategory(${c.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('edit', 16)}</button>
                             <button onclick="deleteItem('categories', ${c.id})" style="background: none; border: none; cursor: pointer; font-size: 14px;">${ic('trash', 16)}</button>

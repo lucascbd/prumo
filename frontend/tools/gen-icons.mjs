@@ -19,7 +19,8 @@ const map = {
   warn:'Alert02', err:'CancelCircle', info:'InformationCircle', file:'File01', flash:'Flash',
   wrench:'Wrench01', mute:'VolumeOff', party:'Party', tick:'Tick02', money:'Money03',
   growth:'ChartIncrease', percent:'PercentCircle', atm:'Atm01', phone:'SmartPhone01',
-  globe:'Globe02', share:'Share03', next:'ArrowRight02'
+  globe:'Globe02', share:'Share03', next:'ArrowRight02',
+  view:'View', viewOff:'ViewOffSlash', lock:'SquareLock02', unlock:'SquareUnlock02'
 };
 const kebab = s => s.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
 const lines = [];
