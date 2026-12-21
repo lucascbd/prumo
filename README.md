@@ -122,11 +122,11 @@ Caso queira migrar o banco de uma instância para outra.
 
 ```bash
 # Apaga e recria o banco (necessário para evitar conflitos de schema)
-docker exec -i fiscio-db psql -U budget_user -d postgres -c "DROP DATABASE budget_db WITH (FORCE);"
-docker exec -i fiscio-db psql -U budget_user -d postgres -c "CREATE DATABASE budget_db OWNER budget_user;"
+docker exec -i prumo-db psql -U budget_user -d postgres -c "DROP DATABASE budget_db WITH (FORCE);"
+docker exec -i prumo-db psql -U budget_user -d postgres -c "CREATE DATABASE budget_db OWNER budget_user;"
 
 # Restaura o backup
-(echo '\unrestrict'; cat /caminho/backup.sql) | docker exec -i fiscio-db psql -U budget_user -d budget_db
+(echo '\unrestrict'; cat /caminho/backup.sql) | docker exec -i prumo-db psql -U budget_user -d budget_db
 ```
 
 > Os erros de `role "postgres" does not exist` durante a restauração são normais e não afetam os dados.
@@ -147,7 +147,7 @@ O backend **não precisa** ser exposto publicamente. O nginx do container fronte
 
 ## Cron jobs
 
-O container `fiscio-cron` executa automaticamente:
+O container `prumo-cron` executa automaticamente:
 
 | Horário | Script | Função |
 |---|---|---|

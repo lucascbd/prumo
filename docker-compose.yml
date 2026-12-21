@@ -2,7 +2,7 @@ services:
 
   db:
     image: postgres:16-alpine
-    container_name: fiscio-db
+    container_name: prumo-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -21,7 +21,7 @@ services:
   backend:
     build:
       context: ./backend
-    container_name: fiscio-backend
+    container_name: prumo-backend
     restart: unless-stopped
     depends_on:
       db:
@@ -43,7 +43,7 @@ services:
   frontend:
     build:
       context: ./frontend
-    container_name: fiscio-frontend
+    container_name: prumo-frontend
     restart: unless-stopped
     depends_on:
       - backend
@@ -53,7 +53,7 @@ services:
   cron:
     build:
       context: ./backend
-    container_name: fiscio-cron
+    container_name: prumo-cron
     restart: unless-stopped
     depends_on:
       db:
