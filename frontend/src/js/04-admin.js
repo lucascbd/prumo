@@ -280,13 +280,13 @@
                     el.style.borderColor = isDark ? '#8ab4f8' : '#1a73e8';
                     el.style.boxShadow = isDark ? '0 0 0 2px rgba(138, 180, 248, 0.3)' : 'none';
                     // Texto escuro quando selecionado no dark mode
-                    el.querySelectorAll('span').forEach(s => s.style.color = isDark ? '#202124' : '');
+                    el.querySelectorAll('.cat-opt-label').forEach(s => s.style.color = isDark ? '#202124' : '');
                 } else {
                     el.classList.remove('selected');
                     el.style.background = isDark ? '#3c4043' : '#f8f9fa';
                     el.style.borderColor = 'transparent';
                     el.style.boxShadow = 'none';
-                    el.querySelectorAll('span').forEach(s => s.style.color = '');
+                    el.querySelectorAll('.cat-opt-label').forEach(s => s.style.color = '');
                 }
             });
         }
@@ -549,8 +549,8 @@
                                                             border: 2px solid ${isSelected ? optionBorder : 'transparent'}; 
                                                             ${isSelected && isDark ? 'box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.3);' : ''}
                                                             width: 60px; height: 55px; flex-shrink: 0;">
-                                                    <span style="font-size: 1.3rem; ${isSelected && isDark ? 'color: #202124;' : ''}">${uicon(c.icon || 'hgi:Folder01')}</span>
-                                                    <span style="font-size: 9px; color: ${textColor}; margin-top: 2px; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${c.name}</span>
+                                                    <span class="cat-opt-icon" style="font-size: 1.6rem; line-height: 1; display: inline-flex; color: ${c.color || '#5f6368'};">${uicon(c.icon || 'hgi:Folder01')}</span>
+                                                    <span class="cat-opt-label" style="font-size: 9px; color: ${textColor}; margin-top: 2px; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${c.name}</span>
                                                 </div>`;
                                             }).join('')}
                                         </div>

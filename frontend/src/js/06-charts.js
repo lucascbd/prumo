@@ -2173,7 +2173,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                         const cats = dailyData[d]?.cats || {};
                                         const sorted = Object.entries(cats).sort((a, b) => b[1].total - a[1].total);
                                         html += sorted.map(([name, c]) => _tipCatRow(name, c)).join('');
-                                        if (sorted.length > 1) html += _tipSep(dark) + _tipRow('', 'Total', dailyData[d].total, null, true);
+                                        if (sorted.length > 1) html += _tipSep(dark) + _tipRow(uicon('hgi:MoneySend01', '16px'), 'Total', dailyData[d].total, null, true);
                                     }
                                     if (nextItem) {
                                         if (spendItem) html += _tipSep(dark);

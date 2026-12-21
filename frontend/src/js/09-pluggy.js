@@ -288,7 +288,7 @@
                          class="of-cat-option flex flex-col items-center justify-center rounded-xl cursor-pointer transition-all"
                          data-cat-id="${c.id}"
                          style="background:${optionBg};border:2px solid transparent;width:60px;height:55px;flex-shrink:0;">
-                        <span style="font-size:1.3rem;">${uicon(c.icon || 'hgi:Folder01')}</span>
+                        <span style="font-size:1.6rem;line-height:1;display:inline-flex;color:${c.color || '#5f6368'};">${uicon(c.icon || 'hgi:Folder01')}</span>
                         <span style="font-size:9px;color:${optionTextColor};margin-top:2px;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.name}</span>
                     </div>`).join('');
 

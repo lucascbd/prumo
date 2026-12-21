@@ -1019,7 +1019,7 @@
             background: #3c4043 !important;
             border-color: #5f6368 !important;
         }
-        .dark-mode .cat-option span,
+        .dark-mode .cat-option span:not(.cat-opt-icon),
         .dark-mode .paid-option span,
         .dark-mode .prof-option span {
             color: #e8eaed !important;
@@ -1083,7 +1083,7 @@
         }
         
         /* Texto escuro quando ícone selecionado no dark mode */
-        .dark-mode .cat-option.selected span,
+        .dark-mode .cat-option.selected span:not(.cat-opt-icon),
         .dark-mode .paid-option.selected span,
         .dark-mode .prof-option.selected span {
             color: #202124 !important;
