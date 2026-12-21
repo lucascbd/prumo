@@ -799,6 +799,9 @@
         .dark-mode .inst-label { color: #e8eaed; }
         .expense-info-badge { display:inline-block; background:#e8eaed; color:#3c4043; border-radius:10px; padding:1px 7px; font-size:11px; font-weight:600; white-space:nowrap; }
         .dark-mode .expense-info-badge { background:#3c4043; color:#e8eaed; }
+        /* Na sidebar os itens já têm fundo cinza: o flag usa um tom acima para destacar */
+        .sidebar-panel .expense-info-badge { background:#dadce0; }
+        .dark-mode .sidebar-panel span.expense-info-badge { background:#5f6368; color:#e8eaed !important; }
         .dark-mode .theme-toggle-label {
             color: #e8eaed;
         }

@@ -445,7 +445,7 @@
                 const imgHtml = pm.icon_path
                     ? `<img src="${pm.icon_path}" style="width:28px;height:28px;object-fit:contain;flex-shrink:0;">`
                     : `<span style="width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:${pm.color||'#999'};color:#fff;flex-shrink:0;">${ic('card', 20)}</span>`;
-                const badge = pm.is_card ? `<span class="admin-badge" style="font-size:10px;background:#e8f0fe;color:#1a73e8;border-radius:10px;padding:2px 6px;margin-left:4px;vertical-align:middle;white-space:nowrap;">Cartão</span>` : '';
+                const badge = pm.is_card ? `<span class="expense-info-badge" style="margin-left:4px;vertical-align:middle;">Cartão</span>` : '';
                 const fmtClosing = d => { const p = d.split('-'); return `${p[2]}/${p[1]}`; };
                 const dueInfo = pm.is_card && pm.due_day
                     ? `<p style="font-size:12px;color:#5f6368;margin:2px 0 0 0;">Venc. dia ${pm.due_day}${pm.closing_date ? ` · Fecha ${fmtClosing(pm.closing_date)}` : ''}</p>`
@@ -1072,7 +1072,7 @@
                         <div style="min-width: 0;">
                             <p style="font-weight: 500; margin: 0; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                 ${u.name}
-                                ${u.is_admin ? '<span style="font-size: 10px; background: #e8f0fe; color: #1a73e8; padding: 2px 6px; border-radius: 10px; flex-shrink: 0;">Admin</span>' : ''}
+                                ${u.is_admin ? '<span class="expense-info-badge" style="flex-shrink: 0;">Admin</span>' : ''}
                             </p>
                             <p style="font-size: 12px; color: #5f6368; margin: 2px 0 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${u.email}</p>
                         </div>

@@ -3,7 +3,16 @@
 
         const _INV_MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
         const _invEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-        const _invMoney = v => `${v < 0 ? '-' : ''}R$ ${formatBRL(Math.abs(v))}`;
+        // Ocultar valores (olho no tile Aplicado): mascara todo valor em R$ da aba; percentuais continuam visíveis
+        const _INV_MASK = '••••••';
+        const _invHidden = () => { try { return localStorage.getItem('investmentsValuesHidden') === 'true'; } catch { return false; } };
+        const _invM = s => _invHidden() ? _INV_MASK : s;
+        const _invMoney = v => _invM(`${v < 0 ? '-' : ''}R$ ${formatBRL(Math.abs(v))}`);
+        window._invToggleHidden = function(ev) {
+            ev?.stopPropagation();
+            try { localStorage.setItem('investmentsValuesHidden', _invHidden() ? 'false' : 'true'); } catch {}
+            _invRender();
+        };
         const _invDate = iso => iso ? iso.split('-').reverse().join('/') : '';
         const _invMonth = ym => { const [y, m] = ym.split('-'); return `${_INV_MONTHS[+m - 1]}/${y.slice(2)}`; };
         const _invMonthTitle = ym => { const [y, m] = ym.split('-'); return `${_INV_MONTHS[+m - 1]}/${y}`; };
@@ -83,13 +92,15 @@
                     <button onclick="showInvestmentModal()" style="background:#1a73e8;color:#fff;border:none;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer;flex-shrink:0;">+ Aplicação</button>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
-                    <div class="bg-white rounded-lg shadow p-3">
-                        <p class="text-xs" style="color:${t.sub};">${ic('money', 14, 'margin-top:-2px')} Aplicado</p>
-                        <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${formatBRL(totalApplied)}</p>
+                    <div class="bg-white rounded-lg shadow p-3" style="position:relative;">
+                        <button class="ic-btn" onclick="_invToggleHidden(event)" title="${_invHidden() ? 'Mostrar valores' : 'Ocultar valores'}"
+                            style="position:absolute;top:8px;right:8px;background:none;border:none;cursor:pointer;padding:2px;color:${t.sub};opacity:0.8;">${ic(_invHidden() ? 'viewOff' : 'view', 16)}</button>
+                        <p class="text-xs" style="color:${t.sub};padding-right:22px;">${ic('money', 14, 'margin-top:-2px')} Aplicado</p>
+                        <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_invM(formatBRL(totalApplied))}</p>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3">
                         <p class="text-xs" style="color:${t.sub};">${ic('growth', 14, 'margin-top:-2px')} Líquido</p>
-                        <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${t.blue} !important;">${formatBRL(totalNet)}${netRate != null ? ` <span style="font-size:0.75rem;font-weight:500;color:${t.txt} !important;">(${fmtPct(netRate.rate, 1)}% a.a.)</span>` : ''}</p>
+                        <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${t.blue} !important;">${_invM(formatBRL(totalNet))}${netRate != null ? ` <span style="font-size:0.75rem;font-weight:500;color:${t.txt} !important;">(${fmtPct(netRate.rate, 1)}% a.a.)</span>` : ''}</p>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3" onclick="_invToggleSelicMode()" style="cursor:pointer;user-select:none;position:relative;padding-right:20px;">
                         ${dots(2, selicNow ? 1 : 0)}
@@ -103,11 +114,11 @@
                     </div>
                     <div class="bg-white rounded-lg shadow p-3">
                         <p class="text-xs" style="color:${t.sub};">${ic('balance', 14, 'margin-top:-2px')} Ganho líquido real</p>
-                        <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${netFlow ? `color:${netFlow.amount >= 0 ? t.green : t.red} !important;` : ''}">${netFlow ? Math.round(netFlow.amount).toLocaleString('pt-BR') : '—'}${netFlow && netFlow.rate != null ? ` <span style="font-size:0.75rem;font-weight:500;color:${t.txt} !important;">(${fmtPct(netFlow.rate, 1)}% a.a.)</span>` : ''}</p>
+                        <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${netFlow ? `color:${netFlow.amount >= 0 ? t.green : t.red} !important;` : ''}">${netFlow ? _invM(Math.round(netFlow.amount).toLocaleString('pt-BR')) : '—'}${netFlow && netFlow.rate != null ? ` <span style="font-size:0.75rem;font-weight:500;color:${t.txt} !important;">(${fmtPct(netFlow.rate, 1)}% a.a.)</span>` : ''}</p>
                     </div>
                     <div class="bg-white rounded-lg shadow p-3">
                         <p class="text-xs" style="color:${t.sub};">${ic('calendar', 14, 'margin-top:-2px')} ${d.available_month ? _invMonthTitle(d.available_month) : 'Último mês'}</p>
-                        <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${d.available >= 0 ? t.green : t.red} !important;">${formatBRL(d.available)}${lastPct != null ? ` <span style="font-size:0.75rem;font-weight:500;color:${t.txt} !important;">(${fmtPct(lastPct, 2)}%)</span>` : ''}</p>
+                        <p class="font-bold mt-1" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${d.available >= 0 ? t.green : t.red} !important;">${_invM(formatBRL(d.available))}${lastPct != null ? ` <span style="font-size:0.75rem;font-weight:500;color:${t.txt} !important;">(${fmtPct(lastPct, 2)}%)</span>` : ''}</p>
                     </div>
                 </div>`;
 
@@ -149,7 +160,7 @@
                     ${line(`Aplicado ${_invMoney(inst.applied)}`,
                            `${month ? _invMonthTitle(month) : 'Último mês'} ${signed(inst.available, _invMoney(inst.available))}`)}
                     ${line(`Rend. líquido ${_invMoney(inst.net_value - inst.applied)}`,
-                           `Ganho líq. real ${signed(inst.var_net, `${inst.var_net < 0 ? '-' : ''}R$ ${Math.round(Math.abs(inst.var_net)).toLocaleString('pt-BR')}`)}`)}
+                           `Ganho líq. real ${signed(inst.var_net, _invM(`${inst.var_net < 0 ? '-' : ''}R$ ${Math.round(Math.abs(inst.var_net)).toLocaleString('pt-BR')}`))}`)}
                 </div>`;
             return `<div class="bg-white rounded-lg shadow p-4 mb-3">${head}${open ? _invInstitutionDetail(inst, si, ii, t) : ''}</div>`;
         }
@@ -372,7 +383,7 @@
             window._inv.yearsOpen ||= new Set([years[0]]);
             // Compacta para caber no celular sem rolagem lateral: sem "R$" nas células, fonte 11px, padding menor
             const cell = 'padding:8px 3px;text-align:right;white-space:nowrap;';
-            const num = v => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const num = v => _invM((Math.abs(v) < 0.005 ? 0 : v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
             const pct = v => v != null ? `${fmtPct(v)}%` : '—';
             const money = (v, bold) => `<td style="${cell}${bold ? 'font-weight:600;' : ''}color:${v >= 0 ? t.green : t.red};">${num(v)}</td>`;
             // Rendimento líquido real do mês: (1 + líquido ÷ capital médio) ÷ (1 + IPCA) − 1
