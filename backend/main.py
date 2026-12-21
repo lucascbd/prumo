@@ -10,12 +10,14 @@ from jose import JWTError, jwt
 from typing import List, Optional
 import math
 import json
+import re
 import os
 import uuid
 import glob
 import calendar
 import time as _time
-from pydantic import BaseModel
+from pydantic import BaseModel, AfterValidator
+from typing import Annotated
 import bcrypt
 from decimal import Decimal
 
@@ -60,6 +62,9 @@ _safe_add_column(investment_service.IR_SEED_SQL)
 _safe_add_column("ALTER TABLE investment_withdrawals DROP COLUMN IF EXISTS is_net")
 _safe_add_column("ALTER TABLE investment_withdrawals DROP COLUMN IF EXISTS investment_id")
 _safe_add_column("ALTER TABLE investments ADD COLUMN IF NOT EXISTS maturity_date DATE")
+# Ícones da galeria (hgi:NomeDoIcone) não cabem em VARCHAR(10)
+for _t in ("users", "split_profiles", "targets"):
+    _safe_add_column(f"ALTER TABLE {_t} ALTER COLUMN emoji TYPE VARCHAR(64)")
 
 # ── TTL cache em memória (invalida por prefixo) ──────────────────────────────
 _ttl_cache: dict = {}
@@ -158,6 +163,27 @@ try:
 except Exception as e:
     print(f"⚠️ Firebase não inicializado: {e}")
 
+# ── Ícones escolhidos pelo usuário: emoji ou "hgi:NomeDoIcone" (galeria Hugeicons) ──
+_HGI_RE = re.compile(r"^hgi:[A-Za-z0-9]{1,58}$")
+
+def _check_icon(v):
+    if v is None:
+        return v
+    v = v.strip()
+    if v.startswith("hgi:"):
+        if not _HGI_RE.match(v):
+            raise ValueError("ícone inválido")
+        return v
+    if len(v) > 16 or any(c in v for c in '<>"&'):
+        raise ValueError("emoji inválido")
+    return v
+
+IconStr = Annotated[str, AfterValidator(_check_icon)]
+
+def text_icon(v) -> str:
+    """Versão em texto puro (push, Excel): ícones da galeria não têm representação textual."""
+    return '' if not v or str(v).startswith("hgi:") else v
+
 # Initialize app
 app = FastAPI(title=settings.APP_NAME, version=settings.APP_VERSION)
 
@@ -184,7 +210,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_PREFIX}/auth/lo
 class CategoryCreate(BaseModel):
     name: str
     description: Optional[str] = None
-    icon: Optional[str] = None
+    icon: Optional[IconStr] = None
     color: str = "#999999"
     ipca_category_code: Optional[int] = None
     ipca_category_name: Optional[str] = None
@@ -196,7 +222,7 @@ class ProfileUserCreate(BaseModel):
 class ProfileCreate(BaseModel):
     name: str
     description: Optional[str] = ""
-    emoji: Optional[str] = "⚖️"
+    emoji: Optional[IconStr] = "⚖️"
     users: List[ProfileUserCreate]
     from_month: Optional[str] = None  # YYYY-MM: se informado, recalcula splits a partir deste mês
 
@@ -238,7 +264,7 @@ class UserUpdate(BaseModel):
     password: Optional[str] = None
     color: Optional[str] = None
     is_admin: Optional[bool] = None
-    emoji: Optional[str] = None
+    emoji: Optional[IconStr] = None
     preferred_payment_method: Optional[int] = None
     preferred_balance_method: Optional[int] = None
     preferred_ipca_location: Optional[int] = None
@@ -261,7 +287,7 @@ class NotificationPreferencesUpdate(BaseModel):
 
 class TargetCreate(BaseModel):
     name: str = "Meu Target"
-    emoji: str = "🎯"
+    emoji: IconStr = "🎯"
     monthly_amount: float
     category_ids: List[int] = []
     payment_methods: List[int] = []  # [] = todos os métodos; lista de IDs de payment_methods
@@ -510,6 +536,10 @@ def create_user(
     salt = bcrypt.gensalt()
     password_hash = bcrypt.hashpw(password.encode('utf-8'), salt).decode('utf-8')
     
+    try:
+        emoji = _check_icon(emoji) or '👤'
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     user = User(name=name, email=email, password_hash=password_hash, color=color, emoji=emoji, is_admin=is_admin)
     db.add(user)
     db.commit()
@@ -1009,7 +1039,7 @@ def get_inflation_data(
             basket_rows.append((float(user_amount), due_date, ipca_code, expense_id, month_str))
         if filter_months and month_str not in filter_months:
             continue
-        filtered.append((user_id, float(user_amount), due_date, category_id, ipca_code, cat_name, cat_icon or '📁', month_str, float(user_pct), expense_id, user_name))
+        filtered.append((user_id, float(user_amount), due_date, category_id, ipca_code, cat_name, cat_icon or 'hgi:Folder01', month_str, float(user_pct), expense_id, user_name))
 
     if not filtered:
         return {"my_inflation": [], "ipca_geral": [], "adjusted_by_month": [],
@@ -1859,7 +1889,7 @@ def get_filters_for_period(start_month: str = Query(...), end_month: str = Query
     
     return {
         "users": [{"id": u.id, "name": u.name, "emoji": u.emoji or '👤'} for u in users_list],
-        "categories": [{"id": c.id, "name": c.name, "icon": c.icon or '📦'} for c in cats_list]
+        "categories": [{"id": c.id, "name": c.name, "icon": c.icon or 'hgi:Folder01'} for c in cats_list]
     }
 
 @app.get(f"{settings.API_V1_PREFIX}/expenses")
@@ -2040,7 +2070,7 @@ def create_expense(
         "💸 Despesa adicionada",
         "{name} adicionou:\n{icon} {desc} - R$ {amt}\n⚖️ {profile}".format(
             name=current_user.name,
-            icon=expense.category.icon or '',
+            icon=text_icon(expense.category.icon),
             desc=expense.description,
             amt=f"{float(expense.total_amount):.2f}".replace('.', ','),
             profile=expense.split_profile.name if expense.split_profile else '',
@@ -2089,7 +2119,7 @@ def update_expense(
         "✏️ Despesa editada",
         "{name} editou:\n{icon} {desc} - R$ {amt}\n⚖️ {profile}".format(
             name=current_user.name,
-            icon=expense.category.icon or '',
+            icon=text_icon(expense.category.icon),
             desc=expense.description,
             amt=f"{float(expense.total_amount):.2f}".replace('.', ','),
             profile=expense.split_profile.name if expense.split_profile else '',
@@ -2107,7 +2137,7 @@ def delete_expense(expense_id: int, background_tasks: BackgroundTasks, db: Sessi
     # Salvar info para notificação
     profile_id = expense.split_profile_id
     description = expense.description
-    category_icon = expense.category.icon or ''
+    category_icon = text_icon(expense.category.icon)
 
     ExpenseService.delete_expense(db, expense_id)
 
@@ -3852,7 +3882,7 @@ async def audit_export(
     rows = []
     for exp in single:
         cat_name = cats[exp.category_id].name if exp.category_id and exp.category_id in cats else ''
-        cat_icon = cats[exp.category_id].icon if exp.category_id and exp.category_id in cats else ''
+        cat_icon = text_icon(cats[exp.category_id].icon) if exp.category_id and exp.category_id in cats else ''
         rows.append((
             exp.expense_date,
             exp.description,
@@ -3870,7 +3900,7 @@ async def audit_export(
         parc     = f"{active.installment_number}/{exp.installments}" if active else ''
         ref_date = exp.expense_date
         cat_name = cats[exp.category_id].name if exp.category_id and exp.category_id in cats else ''
-        cat_icon = cats[exp.category_id].icon if exp.category_id and exp.category_id in cats else ''
+        cat_icon = text_icon(cats[exp.category_id].icon) if exp.category_id and exp.category_id in cats else ''
         rows.append((
             ref_date,
             exp.description,

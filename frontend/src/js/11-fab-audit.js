@@ -786,9 +786,9 @@
             const selBg   = isDark ? '#3c4043' : '#fff';
 
             const catOpts  = (categories || []).filter(c => c.is_active !== false)
-                .map(c => `<option value="${c.id}">${c.icon||''} ${c.name}</option>`).join('');
+                .map(c => `<option value="${c.id}">${uiconLabel(c.icon, c.name)}</option>`).join('');
             const profOpts = (profiles || []).map(p =>
-                `<option value="${p.id}">${p.emoji||'⚖️'} ${p.name}</option>`).join('');
+                `<option value="${p.id}">${uiconLabel(p.emoji||'hgi:BalanceScale', p.name)}</option>`).join('');
             const userOpts = (users || []).filter(u => u.is_active !== false)
                 .map(u => `<option value="${u.id}" ${u.id===window._myUserId?'selected':''}>${u.name}</option>`).join('');
 

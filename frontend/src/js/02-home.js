@@ -232,7 +232,7 @@
                                         return `
                                         <div style="margin-top: 10px; padding: 10px 12px; background: ${bgColor}; border-radius: 12px;">
                                             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
-                                                <span style="font-size: 12px; font-weight: 600; color: ${labelColor};">${tgt.emoji} ${tgt.name}</span>
+                                                <span style="font-size: 12px; font-weight: 600; color: ${labelColor};">${uicon(tgt.emoji)} ${tgt.name}</span>
                                                 <span style="font-size: 12px; font-weight: 600; color: ${valueColor};">
                                                     R$ ${formatBRL(spent)} <span style="font-weight: 400; color: ${isDark ? '#9aa0a6' : '#80868b'};">(${targetAmt > 0 ? (spent/targetAmt*100).toFixed(1).replace('.',',') : '0,0'}%)</span> / R$ ${formatBRL(targetAmt)}
                                                 </span>
@@ -270,7 +270,7 @@
                                                 <!-- Cabeçalho da Categoria -->
                                                 <div class="bg-gray-100 p-4 flex justify-between items-center">
                                                     <div class="flex items-center gap-3 flex-1">
-                                                        <span class="text-2xl">${categoryGroup.category_emoji}</span>
+                                                        <span class="text-2xl">${uicon(categoryGroup.category_emoji)}</span>
                                                         <div>
                                                             <p class="font-bold text-lg">${categoryGroup.category}</p>
                                                             <p class="text-xs text-gray-600">${expensesArray.length} despesa(s)</p>
@@ -437,7 +437,7 @@
                                         const catBal = expArr.reduce((s, e) => s + e.splits.reduce((ss, sp) => ss + parseFloat(sp.balance), 0), 0);
                                         return `<div class="border rounded-lg overflow-hidden">
                                             <div class="bg-gray-100 p-4 flex justify-between items-center">
-                                                <div class="flex items-center gap-3 flex-1"><span class="text-2xl">${cg.category_emoji}</span><div><p class="font-bold text-lg">${cg.category}</p><p class="text-xs text-gray-600">${expArr.length} despesa(s)</p></div></div>
+                                                <div class="flex items-center gap-3 flex-1"><span class="text-2xl">${uicon(cg.category_emoji)}</span><div><p class="font-bold text-lg">${cg.category}</p><p class="text-xs text-gray-600">${expArr.length} despesa(s)</p></div></div>
                                                 <div class="text-right"><p class="font-bold text-lg">R$ ${formatBRL(catTotal)}</p><p class="text-xs font-bold ${catBal >= 0 ? 'text-green-600' : 'text-red-600'}">${catBal >= 0 ? '+' : ''}R$ ${formatBRL(catBal)}</p></div>
                                             </div>
                                             <details class="group">
@@ -514,14 +514,14 @@
                     const current = paidBySelect.value;
                     const payerIds = new Set(involvedExpenses.map(e => e.paid_by_user_id));
                     paidBySelect.innerHTML = '<option value="">Todos</option>' +
-                        users.filter(u => payerIds.has(u.id)).map(u => `<option value="${u.id}">${u.emoji||'👤'} ${u.name}</option>`).join('');
+                        users.filter(u => payerIds.has(u.id)).map(u => `<option value="${u.id}">${uiconLabel(u.emoji||'hgi:User', u.name)}</option>`).join('');
                     if (current && payerIds.has(parseInt(current))) paidBySelect.value = current;
                 }
                 if (profileSelect) {
                     const current = profileSelect.value;
                     const profIds = new Set(involvedExpenses.map(e => e.split_profile_id).filter(Boolean));
                     profileSelect.innerHTML = '<option value="">Todos</option>' +
-                        profiles.filter(p => profIds.has(p.id)).map(p => `<option value="${p.id}">${p.emoji||'⚖️'} ${p.name}</option>`).join('');
+                        profiles.filter(p => profIds.has(p.id)).map(p => `<option value="${p.id}">${uiconLabel(p.emoji||'hgi:BalanceScale', p.name)}</option>`).join('');
                     if (current && profIds.has(parseInt(current))) profileSelect.value = current;
                 }
                 // Métodos de pagamento com despesas no mês filtrado

@@ -288,7 +288,7 @@
                          class="of-cat-option flex flex-col items-center justify-center rounded-xl cursor-pointer transition-all"
                          data-cat-id="${c.id}"
                          style="background:${optionBg};border:2px solid transparent;width:60px;height:55px;flex-shrink:0;">
-                        <span style="font-size:1.3rem;">${c.icon || '📁'}</span>
+                        <span style="font-size:1.3rem;">${uicon(c.icon || 'hgi:Folder01')}</span>
                         <span style="font-size:9px;color:${optionTextColor};margin-top:2px;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.name}</span>
                     </div>`).join('');
 
@@ -299,7 +299,7 @@
                          class="of-prof-option flex flex-col items-center justify-center rounded-xl cursor-pointer transition-all${isSel ? ' selected' : ''}"
                          data-prof-id="${p.id}"
                          style="background:${isSel ? optionSelectedBg : optionBg};border:2px solid ${isSel ? optionBorder : 'transparent'};width:60px;height:55px;flex-shrink:0;">
-                        <span style="font-size:1.3rem;">${p.emoji || '⚖️'}</span>
+                        <span style="font-size:1.3rem;">${uicon(p.emoji || 'hgi:BalanceScale')}</span>
                         <span style="font-size:9px;color:${isSel && isDark ? '#202124' : optionTextColor};margin-top:2px;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</span>
                     </div>`;
                 }).join('');

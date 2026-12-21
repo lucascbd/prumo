@@ -116,6 +116,7 @@
             if (data.payment_methods) paymentMethods = data.payment_methods;
             if (data.current_user_id) window._myUserId = data.current_user_id;
             staticCacheTimestamp = Date.now();
+            ensureUserIcons();  // ícones da galeria em uso → cache local
             
             // Atualizar cache dinâmico
             cachedExpenses = data.expenses;
@@ -168,6 +169,7 @@
             targets = t;
             paymentMethods = pm;
             staticCacheTimestamp = Date.now();
+            ensureUserIcons();
 
             return { users, categories, profiles };
         }

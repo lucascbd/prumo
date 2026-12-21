@@ -15,7 +15,7 @@
                 <div class="target-item" data-id="${t.id}" style="background: #f1f3f4; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                     <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
                         <span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px; flex-shrink: 0;" class="cursor-move">${ic('drag', 18)}</span>
-                        <span style="font-size: 1.5rem; flex-shrink: 0;">${t.emoji}</span>
+                        <span style="font-size: 1.5rem; flex-shrink: 0;">${uicon(t.emoji)}</span>
                         <div style="min-width: 0;">
                             <p style="font-weight: 500; margin: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${t.name}</p>
                             <p style="font-size: 12px; color: #5f6368; margin: 2px 0 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">R$ ${formatBRL(t.monthly_amount)} · ${(t.category_ids?.length || 0)} cat.</p>
@@ -101,7 +101,7 @@
             } else {
                 textEl.textContent = checked.map(cb => {
                     const c = byId(categories, parseInt(cb.value));
-                    return c ? (c.icon ? c.icon + ' ' + c.name : c.name) : '';
+                    return c ? uiconLabel(c.icon, c.name) : '';
                 }).filter(Boolean).join(', ');
             }
         }
@@ -154,9 +154,8 @@
                             <div class="p-6 space-y-4" style="overflow-y:auto;flex:1;">
                                 <div class="flex gap-3 items-end">
                                     <div style="flex:0 0 62px;">
-                                        <label class="block text-sm font-medium mb-2" style="color:#5f6368;">Emoji</label>
-                                        <input type="text" id="tgt_emoji" value="${tgt?.emoji || '🎯'}" maxlength="2"
-                                            class="w-full border rounded-lg text-xl text-center" style="border-color:#dadce0;height:42px;padding:0 4px;">
+                                        <label class="block text-sm font-medium mb-2" style="color:#5f6368;">Ícone</label>
+                                        ${iconField('tgt_emoji', tgt?.emoji, 'hgi:Target02')}
                                     </div>
                                     <div class="flex-1">
                                         <label class="block text-sm font-medium mb-2" style="color:#5f6368;">Nome</label>
@@ -179,7 +178,7 @@
                                             class="w-full px-3 py-2 text-sm flex items-center justify-between gap-2 border rounded-lg"
                                             style="border-color:#dadce0; min-height:42px; background:var(--modal-input-bg, #fff); color:var(--modal-text, #3c4043);">
                                             <span id="tgtCatBtnText" class="truncate flex-1 text-left">
-                                                ${selCatIds.length === 0 ? 'Todas' : categories.filter(c=>selCatIds.includes(c.id)).map(c=>(c.icon||'')+ ' '+c.name).join(', ')}
+                                                ${selCatIds.length === 0 ? 'Todas' : categories.filter(c=>selCatIds.includes(c.id)).map(c=>uiconLabel(c.icon, c.name)).join(', ')}
                                             </span>
                                             <span style="color:#5f6368;flex-shrink:0;">▼</span>
                                         </button>
@@ -195,7 +194,7 @@
                                                 <label class="flex items-center gap-2 px-3 py-1.5 cursor-pointer">
                                                     <input type="checkbox" class="tgt-cat-cb" value="${c.id}" ${selCatIds.length===0||selCatIds.includes(c.id)?'checked':''}
                                                         onchange="tgtUpdateCatText();">
-                                                    <span>${c.icon||'📁'}</span><span class="text-sm">${c.name}</span>
+                                                    <span>${uicon(c.icon||'hgi:Folder01')}</span><span class="text-sm">${c.name}</span>
                                                 </label>`).join('')}
                                             </div>
                                         </div>
@@ -260,7 +259,7 @@
                 try {
                     const payload = {
                         name: document.getElementById('tgt_name').value,
-                        emoji: document.getElementById('tgt_emoji').value || '🎯',
+                        emoji: document.getElementById('tgt_emoji').value || 'hgi:Target02',
                         monthly_amount: parseFloat(document.getElementById('tgt_amount').value),
                         category_ids: (() => { const all = document.querySelectorAll('.tgt-cat-cb'); const checked = Array.from(all).filter(cb => cb.checked); return checked.length === all.length ? [] : checked.map(cb => parseInt(cb.value)); })(),
                         payment_methods: (() => { const all = document.querySelectorAll('.tgt-pm-cb'); const checked = Array.from(all).filter(cb => cb.checked); return checked.length === all.length ? [] : checked.map(cb => parseInt(cb.value)); })(),

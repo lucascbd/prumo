@@ -593,7 +593,7 @@
                 document.getElementById('inflCatContainer').innerHTML =
                     '<label class="flex items-center gap-2 py-1 hover:bg-blue-50 cursor-pointer px-2 rounded font-medium border-b mb-1 pb-2"><input type="checkbox" id="inflCatAll" ' + (_allCatSel ? 'checked' : '') + ' onchange="toggleAllInflCats(this.checked)"><span style="display:flex;">' + ic('list', 16) + '</span><span class="text-sm">Todas</span></label>' +
                     _availCats.map(c =>
-                        '<label class="flex items-center gap-2 py-1 hover:bg-gray-100 cursor-pointer px-2 rounded"><input type="checkbox" class="infl-cat-cb" value="' + c.id + '" ' + (inflSelectedCatIds.includes(c.id) ? 'checked' : '') + ' onchange="toggleInflCat(' + c.id + ')"><span>' + (c.icon || '📁') + '</span><span class="text-sm truncate">' + c.name + '</span></label>'
+                        '<label class="flex items-center gap-2 py-1 hover:bg-gray-100 cursor-pointer px-2 rounded"><input type="checkbox" class="infl-cat-cb" value="' + c.id + '" ' + (inflSelectedCatIds.includes(c.id) ? 'checked' : '') + ' onchange="toggleInflCat(' + c.id + ')"><span>' + uicon(c.icon || 'hgi:Folder01') + '</span><span class="text-sm truncate">' + c.name + '</span></label>'
                     ).join('');
                 updateInflCatText();
 
@@ -612,6 +612,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
 
             try {
                 const data = await api(`${API}/inflation/data?${params}`);
+                await ensureIcons(['hgi:MoneySend01', 'hgi:Folder01', ...(data.category_inflation || []).map(c => c.icon), ...(data.price_volume || []).map(d => d.icon)]);
 
                 if (!data.my_inflation?.length) {
                     showInflMsg('myInflation', 'Sem dados para os filtros selecionados. Associe categorias IPCA às suas categorias de gastos.');
@@ -714,8 +715,9 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                     const catObj = byId(categories, cat.category_id);
                                     const color = catObj?.color || '#999999';
                                     return {
-                                        label: `${cat.icon} ${cat.name}`,
+                                        label: uiconLabel(cat.icon, cat.name),
                                         _icon: cat.icon,
+                                        _name: cat.name,
                                         data: cat.series.map(d => d.cumulative),
                                         borderColor: color,
                                         backgroundColor: 'transparent',
@@ -736,8 +738,12 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                             font: { size: catChartIsMobile ? 14 : 16 },
                                             boxWidth: catChartIsMobile ? 12 : 16,
                                             padding: catChartIsMobile ? 6 : 10,
+                                            // Ícone da galeria: desenhado na cor da categoria no lugar do quadradinho
+                                            usePointStyle: sortedCatInflation.some(c => isHgi(c.icon || 'hgi:Folder01')),
+                                            pointStyleWidth: catChartIsMobile ? 16 : 18,
                                             generateLabels: chart => chart.data.datasets.map((ds, i) => ({
-                                                text: catChartIsMobile ? ds._icon || '📁' : (ds._icon || '📁'),
+                                                text: isHgi(ds._icon || 'hgi:Folder01') ? '' : ds._icon,
+                                                pointStyle: uiconImg(ds._icon || 'hgi:Folder01', chart.isDatasetVisible(i) ? ds.borderColor : ds.borderColor + '55', catChartIsMobile ? 16 : 18) || 'rect',
                                                 fillStyle: ds.borderColor,
                                                 strokeStyle: ds.borderColor,
                                                 lineWidth: 2,
@@ -761,7 +767,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                             sorted.forEach(dp => {
                                                 const ds = dp.dataset;
                                                 const rate = ds._monthlyRates?.[dp.dataIndex] ?? 0;
-                                                html += `<div style="margin:1px 0;"><b>${ds.label}</b> - Acum.: <span style="color:${nc};">${fmtPct(dp.parsed.y)}%</span> Mês: <span style="color:${nc};">${fmtPct(rate)}%</span></div>`;
+                                                html += `<div style="margin:1px 0;"><b>${uicon(ds._icon)} ${ds._name}</b> - Acum.: <span style="color:${nc};">${fmtPct(dp.parsed.y)}%</span> Mês: <span style="color:${nc};">${fmtPct(rate)}%</span></div>`;
                                             });
                                             return html;
                                         });
@@ -868,11 +874,14 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                         font: { size: donutIsMobile ? 13 : 14 },
                                         boxWidth: donutIsMobile ? 12 : 14,
                                         padding: donutIsMobile ? 5 : 8,
+                                        usePointStyle: [...donutData, ...donutNegData].some(d => isHgi(d.icon)),
+                                        pointStyleWidth: donutIsMobile ? 15 : 16,
                                         generateLabels: chart => {
                                             const posItems = chart.data.labels.map((label, i) => ({
-                                                text: donutIsMobile
-                                                    ? `${donutData[i].icon} ${Math.round(donutData[i].avg).toLocaleString('pt-BR')}`
-                                                    : `${donutData[i].icon} R$ ${Math.round(donutData[i].avg).toLocaleString('pt-BR')}`,
+                                                text: (donutIsMobile
+                                                    ? `${uiconText(donutData[i].icon)} ${Math.round(donutData[i].avg).toLocaleString('pt-BR')}`
+                                                    : `${uiconText(donutData[i].icon)} R$ ${Math.round(donutData[i].avg).toLocaleString('pt-BR')}`).trim(),
+                                                pointStyle: uiconImg(donutData[i].icon, donutData[i].color, donutIsMobile ? 15 : 16) || 'rect',
                                                 fillStyle: donutData[i].color,
                                                 fontColor: textColor,
                                                 hidden: false,
@@ -880,9 +889,10 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                                 index: i
                                             }));
                                             const negItems = donutNegData.map(d => ({
-                                                text: donutIsMobile
-                                                    ? `${d.icon} −${Math.abs(Math.round(d.avg)).toLocaleString('pt-BR')}`
-                                                    : `${d.icon} −R$ ${Math.round(Math.abs(d.avg)).toLocaleString('pt-BR')}`,
+                                                text: (donutIsMobile
+                                                    ? `${uiconText(d.icon)} −${Math.abs(Math.round(d.avg)).toLocaleString('pt-BR')}`
+                                                    : `${uiconText(d.icon)} −R$ ${Math.round(Math.abs(d.avg)).toLocaleString('pt-BR')}`).trim(),
+                                                pointStyle: uiconImg(d.icon, d.color, donutIsMobile ? 15 : 16) || 'rect',
                                                 fillStyle: d.color,
                                                 fontColor: donutNegColor,
                                                 strokeStyle: donutNegColor,
@@ -900,7 +910,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                             const d = donutData[ctx.dataIndex];
                                             const posTotal = donutData.reduce((s, x) => s + x.avg, 0);
                                             const pct = posTotal > 0 ? ((d.avg / posTotal) * 100).toFixed(1) : '0';
-                                            return `${d.icon}: R$ ${formatBRL(d.avg)} (${pct}%)`;
+                                            return `${isHgi(d.icon) ? d.name : d.icon}: R$ ${formatBRL(d.avg)} (${pct}%)`;
                                         }
                                     }
                                 }
@@ -947,7 +957,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
 
                         // Linha de total no topo (com totais de gasto)
                         const totalRow = {
-                            name: 'Total', icon: '💸',
+                            name: 'Total', icon: 'hgi:MoneySend01',
                             efeito_preco: totalPreco, efeito_volume: totalVolume,
                             efeito_preco_pct: totalPrecoPct,
                             efeito_volume_pct: totalVolumePct,
@@ -957,7 +967,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                         };
 
                         const rows = [totalRow, ...pvData.slice().sort((a, b) => Math.abs(b.efeito_preco + b.efeito_volume) - Math.abs(a.efeito_preco + a.efeito_volume))];
-                        const labels = rows.map(d => `${d.icon} ${d.name}`);
+                        const labels = rows.map(d => uiconLabel(d.icon, d.name));
                         const totals = rows.map(d => d.efeito_preco + d.efeito_volume);
                         const bgColors = totals.map(v => v >= 0 ? '#ea4335' : '#34a853');
                         const totalPcts = rows.map(d => Math.round((d.efeito_preco_pct + d.efeito_volume_pct) * 10) / 10);
@@ -1004,7 +1014,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                                 const precoCor = d.efeito_preco === 0 ? numColor : (d.efeito_preco < 0 ? '#34a853' : '#ea4335');
                                                 const volumeCor = d.efeito_volume === 0 ? numColor : (d.efeito_volume < 0 ? '#34a853' : '#ea4335');
                                                 const hr = `<div style="border-top:1px solid ${dark?'#5f6368':'#dadce0'};margin:5px 0;"></div>`;
-                                                let html = `<div style="font-weight:600;margin-bottom:4px;">${ctx.tooltip.title?.[0] ?? ''}</div>`;
+                                                let html = `<div style="font-weight:600;margin-bottom:4px;">${uicon(d.icon)} ${d.name}</div>`;
                                                 html += `<div><b>Preço:</b> <span style="color:${precoCor}">${fmtSign(d.efeito_preco)}R$ ${formatBRL(Math.abs(d.efeito_preco))} (${fmtSign(d.efeito_preco)}${fmtPct(Math.abs(d.efeito_preco_pct),1)}%)</span></div>`;
                                                 html += `<div><b>Volume:</b> <span style="color:${volumeCor}">${fmtSign(d.efeito_volume)}R$ ${formatBRL(Math.abs(d.efeito_volume))} (${fmtSign(d.efeito_volume)}${fmtPct(Math.abs(d.efeito_volume_pct),1)}%)</span></div>`;
                                                 if (d.avg_spend_last != null) {
@@ -1046,13 +1056,13 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                         ticks: {
                                             color: textColor,
                                             font: { size: isMobile ? 14 : 16 },
-                                            callback: (val, idx) => rows[idx]?.icon ?? ''
+                                            callback: (val, idx) => isHgi(rows[idx]?.icon) ? UICON_TICK_SPACER : (rows[idx]?.icon ?? '')
                                         },
                                         grid: { color: gridColor }
                                     }
                                 }
                             },
-                            plugins: [window.ChartDataLabels].filter(Boolean)
+                            plugins: [window.ChartDataLabels, uiconAxisPlugin('y', i => rows[i]?.icon, () => textColor, isMobile ? 16 : 18)].filter(Boolean)
                         });
                     }
                 } else {
@@ -1127,6 +1137,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                 const params = new URLSearchParams({ d1c: '1', no_adjust: 'true', months: orderedMonths.join(',') });
                 if (activeMvmPmFilter.length > 0) params.set('pm_ids', activeMvmPmFilter.join(','));
                 const data = await api(`${API}/inflation/data?${params}`);
+                await ensureIcons(['hgi:MoneySend01', 'hgi:Folder01', ...(data.category_inflation || []).map(c => c.icon), ...(data.price_volume || []).map(d => d.icon)]);
 
 
                 if (!data.price_volume?.length || data.months?.length < 2) {
@@ -1147,7 +1158,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                 const totalVolumePct = totalBase > 0 ? Math.round(totalVolume / totalBase * 1000) / 10 : 0;
 
                 const totalRow = {
-                    name: 'Total', icon: '💸',
+                    name: 'Total', icon: 'hgi:MoneySend01',
                     efeito_preco: totalPreco, efeito_volume: totalVolume,
                     efeito_preco_pct: totalPrecoPct, efeito_volume_pct: totalVolumePct,
                     avg_price_prev: null, avg_price_last: null,
@@ -1156,7 +1167,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                 };
 
                 const rows = [totalRow, ...pvData.slice().sort((a,b) => Math.abs(b.efeito_preco+b.efeito_volume) - Math.abs(a.efeito_preco+a.efeito_volume))];
-                const labels = rows.map(d => `${d.icon} ${d.name}`);
+                const labels = rows.map(d => uiconLabel(d.icon, d.name));
                 const totals = rows.map(d => d.efeito_preco + d.efeito_volume);
                 const bgColors = totals.map(v => v >= 0 ? '#ea4335' : '#34a853');
                 const totalPcts = rows.map(d => Math.round((d.efeito_preco_pct + d.efeito_volume_pct) * 10) / 10);
@@ -1197,7 +1208,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                         const precoCor = d.efeito_preco === 0 ? numColor : (d.efeito_preco < 0 ? '#34a853' : '#ea4335');
                                         const volumeCor = d.efeito_volume === 0 ? numColor : (d.efeito_volume < 0 ? '#34a853' : '#ea4335');
                                         const hr = `<div style="border-top:1px solid ${dark?'#5f6368':'#dadce0'};margin:5px 0;"></div>`;
-                                        let html = `<div style="font-weight:600;margin-bottom:4px;">${ctx.tooltip.title?.[0] ?? ''}</div>`;
+                                        let html = `<div style="font-weight:600;margin-bottom:4px;">${uicon(d.icon)} ${d.name}</div>`;
                                         html += `<div style="font-size:11px;color:${numColor};margin-bottom:4px;">${fmtMonthLabel(monthB)} ${ic('next', 12, 'margin-top:-2px')} ${fmtMonthLabel(monthA)}</div>`;
                                         html += `<div><b>Preço:</b> <span style="color:${precoCor}">${fmtSign(d.efeito_preco)}R$ ${formatBRL(Math.abs(d.efeito_preco))} (${fmtSign(d.efeito_preco)}${fmtPct(Math.abs(d.efeito_preco_pct),1)}%)</span></div>`;
                                         html += `<div><b>Volume:</b> <span style="color:${volumeCor}">${fmtSign(d.efeito_volume)}R$ ${formatBRL(Math.abs(d.efeito_volume))} (${fmtSign(d.efeito_volume)}${fmtPct(Math.abs(d.efeito_volume_pct),1)}%)</span></div>`;
@@ -1239,13 +1250,13 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                 ticks: {
                                     color: textColor,
                                     font: { size: isMobile ? 14 : 16 },
-                                    callback: (val, idx) => rows[idx]?.icon ?? ''
+                                    callback: (val, idx) => isHgi(rows[idx]?.icon) ? UICON_TICK_SPACER : (rows[idx]?.icon ?? '')
                                 },
                                 grid: { color: gridColor }
                             }
                         }
                     },
-                    plugins: [window.ChartDataLabels].filter(Boolean)
+                    plugins: [window.ChartDataLabels, uiconAxisPlugin('y', i => rows[i]?.icon, () => textColor, isMobile ? 16 : 18)].filter(Boolean)
                 });
             } catch (err) {
                 console.error('Erro ao carregar gráfico MvM:', err);
@@ -1368,7 +1379,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                         <input type="checkbox" class="cat-filter" value="${c.id}"
                                ${selectedCatIds.includes(c.id) ? 'checked' : ''}
                                onchange="toggleCatFilter(${c.id})">
-                        <span>${c.icon || '📁'}</span>
+                        <span>${uicon(c.icon || 'hgi:Folder01')}</span>
                         <span class="text-sm truncate">${c.name}</span>
                     </label>
                 `).join('');
@@ -1396,6 +1407,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
         }
 
         async function updatePieChart() {
+            await ensureIcons(categories.map(c => c.icon));
             const select = document.getElementById('pieChartMonths');
             const selectedMonth = select.value;
             const pieExpTypes = Array.from(document.querySelectorAll('.pie-exp-type:checked')).map(cb => cb.value);
@@ -1424,7 +1436,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                     const categoryName = expense.category_name;
                     if (!expensesByCategory[categoryName]) {
                         const cat = byId(categories, expense.category_id);
-                        expensesByCategory[categoryName] = { total: 0, color: cat?.color || '#999', emoji: cat?.icon || '📁' };
+                        expensesByCategory[categoryName] = { total: 0, color: cat?.color || '#999', emoji: cat?.icon || 'hgi:Folder01' };
                     }
                     for (const split of expense.splits) {
                         if (split.user_id !== user.id) continue;
@@ -1437,7 +1449,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
 
                 // Preparar dados para o gráfico
                 const categoryData = Object.entries(expensesByCategory).map(([name, data]) => ({
-                    name, total: data.total, color: data.color, emoji: data.emoji || '📁'
+                    name, total: data.total, color: data.color, emoji: data.emoji || 'hgi:Folder01'
                 })).filter(d => d.total !== 0);
 
                 categoryData.sort((a, b) => b.total - a.total);
@@ -1487,14 +1499,17 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                     font: { size: pieIsMobile ? 13 : 14 },
                                     boxWidth: pieIsMobile ? 12 : 14,
                                     padding: pieIsMobile ? 5 : 8,
+                                    usePointStyle: categoryData.some(d => isHgi(d.emoji)),
+                                    pointStyleWidth: pieIsMobile ? 15 : 16,
                                     generateLabels: function(chart) {
                                         const posItems = chart.data.labels.map((label, i) => {
                                             const value = chart.data.datasets[0].data[i];
-                                            const emoji = positiveData[i]?.emoji || '📁';
+                                            const emoji = positiveData[i]?.emoji || 'hgi:Folder01';
                                             return {
-                                                text: pieIsMobile
-                                                    ? `${emoji} ${Math.round(value).toLocaleString('pt-BR')}`
-                                                    : `${emoji} R$ ${formatBRL(value)}`,
+                                                text: (pieIsMobile
+                                                    ? `${uiconText(emoji)} ${Math.round(value).toLocaleString('pt-BR')}`
+                                                    : `${uiconText(emoji)} R$ ${formatBRL(value)}`).trim(),
+                                                pointStyle: uiconImg(emoji, chart.data.datasets[0].backgroundColor[i], pieIsMobile ? 15 : 16) || 'rect',
                                                 fillStyle: chart.data.datasets[0].backgroundColor[i],
                                                 fontColor: textColor,
                                                 hidden: false,
@@ -1503,9 +1518,10 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                             };
                                         });
                                         const negItems = negativeData.map(d => ({
-                                            text: pieIsMobile
-                                                ? `${d.emoji} −${Math.abs(Math.round(d.total)).toLocaleString('pt-BR')}`
-                                                : `${d.emoji} −R$ ${formatBRL(Math.abs(d.total))}`,
+                                            text: (pieIsMobile
+                                                ? `${uiconText(d.emoji)} −${Math.abs(Math.round(d.total)).toLocaleString('pt-BR')}`
+                                                : `${uiconText(d.emoji)} −R$ ${formatBRL(Math.abs(d.total))}`).trim(),
+                                            pointStyle: uiconImg(d.emoji, d.color, pieIsMobile ? 15 : 16) || 'rect',
                                             fillStyle: d.color,
                                             fontColor: negColor,
                                             strokeStyle: negColor,
@@ -1523,8 +1539,8 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                         const value = context.parsed;
                                         const posTotal = positiveData.reduce((s, d) => s + d.total, 0);
                                         const percentage = posTotal > 0 ? ((value / posTotal) * 100).toFixed(1) : '0';
-                                        const emoji = positiveData[context.dataIndex]?.emoji || '📁';
-                                        return `${emoji}: R$ ${formatBRL(value)} (${percentage}%)`;
+                                        const emoji = positiveData[context.dataIndex]?.emoji || 'hgi:Folder01';
+                                        return `${isHgi(emoji) ? positiveData[context.dataIndex].name : emoji}: R$ ${formatBRL(value)} (${percentage}%)`;
                                     }
                                 }
                             }
@@ -1631,7 +1647,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                     ` + availableCats.map(c=>`
                         <label class="flex items-center gap-2 py-1 hover:bg-gray-100 cursor-pointer px-2 rounded">
                             <input type="checkbox" class="daily-cat-filter" value="${c.id}" ${selectedDailyCatIds.includes(c.id)?'checked':''} onchange="toggleDailyCatFilter(${c.id})">
-                            <span>${c.icon||'📁'}</span><span class="text-sm truncate">${c.name}</span>
+                            <span>${uicon(c.icon||'hgi:Folder01')}</span><span class="text-sm truncate">${c.name}</span>
                         </label>
                     `).join('');
                     updateDailyCatFilterText();
@@ -1658,7 +1674,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                     const day = origDate.getDate();
                     const cat = byId(categories, expense.category_id);
                     const catName = expense.category_name;
-                    const emoji = cat?.icon || '📁';
+                    const emoji = cat?.icon || 'hgi:Folder01';
                     const color = cat?.color || '#999';
                     // Só conta splits com due_date no mês atual (exclui despesas que caem no próximo mês)
                     for (const split of expense.splits) {
@@ -1732,7 +1748,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                     // Auto-selecionar o primeiro target elegível apenas na primeira carga
                     const defaultVal = dailyTargetInitialized ? currentVal : (allTargets.length ? String(allTargets[0].id) : '');
                     targetSel.innerHTML = '<option value="">Sem meta</option>' +
-                        allTargets.map(t => `<option value="${t.id}" ${String(t.id)===defaultVal?'selected':''}>${t.emoji} ${t.name}</option>`).join('');
+                        allTargets.map(t => `<option value="${t.id}" ${String(t.id)===defaultVal?'selected':''}>${uiconLabel(t.emoji, t.name)}</option>`).join('');
                     if (!dailyTargetInitialized) {
                         if (defaultVal) {
                             const autoTgt=(targets||[]).find(t=>String(t.id)===defaultVal);
@@ -1871,7 +1887,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                         const isCurMonExp = origDate.getFullYear() === year && origDate.getMonth() + 1 === mon;
                         const cat = byId(categories, expense.category_id);
                         const catName = cat?.name || 'Outros';
-                        const catEmoji = cat?.icon || '📁';
+                        const catEmoji = cat?.icon || 'hgi:Folder01';
                         for (const split of expense.splits) {
                             if (split.user_id !== user.id) continue;
                             const dd = new Date(split.due_date + 'T00:00:00');
@@ -1979,7 +1995,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                             const sorted = Object.entries(catAccum).sort((a, b) => b[1].total - a[1].total);
                                             const MAX_CATS = 7;
                                             if (sorted.length > 0) lines.push('──────────────');
-                                            lines.push(...sorted.slice(0, MAX_CATS).map(([name, c]) => `${c.emoji} ${name}: R$ ${formatBRL(c.total)}`));
+                                            lines.push(...sorted.slice(0, MAX_CATS).map(([name, c]) => `${uiconLabel(c.emoji, name)}: R$ ${formatBRL(c.total)}`));
                                             if (sorted.length > MAX_CATS) lines.push(`… e mais ${sorted.length - MAX_CATS} categorias`);
                                             return lines;
                                         }
@@ -2129,7 +2145,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                         const rawVal = targetRawData[tetoItem.dataIndex] ?? tetoItem.raw;
                                         const label = rawVal <= 0
                                             ? '🔴 Estourou'
-                                            : `${selTarget.emoji || '🎯'} Target`;
+                                            : uiconLabel(selTarget.emoji || 'hgi:Target02', 'Target');
                                         const displayVal = rawVal <= 0 ? Math.abs(rawVal) : tetoItem.raw;
                                         const lines = [`${label}: R$ ${formatBRL(displayVal)}`];
                                         if (spendItem) lines.push('──────────────');
@@ -2143,7 +2159,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                                             const d = parseInt(spendItem.label);
                                             const cats = dailyData[d]?.cats || {};
                                             const sorted = Object.entries(cats).sort((a, b) => b[1].total - a[1].total);
-                                            lines.push(...sorted.map(([name, c]) => `${c.emoji} ${name}: R$ ${formatBRL(c.total)}`));
+                                            lines.push(...sorted.map(([name, c]) => `${uiconLabel(c.emoji, name)}: R$ ${formatBRL(c.total)}`));
                                             if (sorted.length > 1) {
                                                 lines.push('──────────────');
                                                 lines.push(`Total: R$ ${formatBRL(dailyData[d].total)}`);

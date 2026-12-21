@@ -9,7 +9,7 @@
                 <div class="bg-white rounded-lg shadow p-4 mb-3 flex justify-between items-center category-item" data-id="${c.id}">
                     <div class="flex items-center gap-3 flex-1">
                         ${user.is_admin ? '<span class="text-2xl text-gray-400 cursor-move" style="cursor: grab; padding: 8px; margin: -8px;">' + ic('drag', 18) + '</span>' : ''}
-                        <span class="text-3xl">${c.icon || '📁'}</span>
+                        <span class="text-3xl">${uicon(c.icon || 'hgi:Folder01')}</span>
                         <div>
                             <p class="font-bold">${c.name}</p>
                             <p class="text-sm text-gray-600">${c.description || ''}</p>
@@ -81,11 +81,11 @@
             const sortedProfiles = [...profiles].sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
             
             document.getElementById('profilesList').innerHTML = sortedProfiles.map(p => `
-                <div class="bg-white rounded-lg shadow p-4 mb-4 profile-item" data-id="${p.id}" data-emoji="${p.emoji || '⚖️'}">
+                <div class="bg-white rounded-lg shadow p-4 mb-4 profile-item" data-id="${p.id}" data-emoji="${p.emoji || 'hgi:BalanceScale'}">
                     <div class="flex justify-between items-start mb-3">
                         <div class="flex items-center gap-3 flex-1">
                             ${user.is_admin ? '<span class="text-2xl text-gray-400 cursor-move" style="cursor: grab; padding: 10px; margin: -10px;">' + ic('drag', 18) + '</span>' : ''}
-                            <span class="text-2xl">${p.emoji || '⚖️'}</span>
+                            <span class="text-2xl">${uicon(p.emoji || 'hgi:BalanceScale')}</span>
                             <div>
                                 <p class="font-bold text-lg">${p.name}</p>
                             </div>
@@ -101,7 +101,7 @@
                         ${p.users.map(u => {
                             const usr = users.find(x => x.id === u.user_id);
                             return `<div class="flex justify-between text-sm">
-                                <span>${usr?.emoji || '👤'} ${usr?.name || 'Usuário ' + u.user_id}</span>
+                                <span>${uicon(usr?.emoji || 'hgi:User')} ${usr?.name || 'Usuário ' + u.user_id}</span>
                                 <span class="font-bold text-blue-600">${formatBRL(u.percentage * 100)}%</span>
                             </div>`;
                         }).join('')}
@@ -147,7 +147,7 @@
                 <div class="bg-white rounded-lg shadow p-4 mb-3 flex justify-between items-center user-item" data-id="${u.id}">
                     <div class="flex items-center gap-3 flex-1">
                         ${user.is_admin ? '<span class="text-2xl text-gray-400 cursor-move" style="cursor: grab; padding: 8px; margin: -8px;">' + ic('drag', 18) + '</span>' : ''}
-                        <span class="text-2xl">${u.emoji || '👤'}</span>
+                        <span class="text-2xl">${uicon(u.emoji || 'hgi:User')}</span>
                         <div class="w-6 h-6 rounded" style="background:${u.color || '#3B82F6'}"></div>
                         <div>
                             <p class="font-bold flex items-center gap-2">
@@ -549,7 +549,7 @@
                                                             border: 2px solid ${isSelected ? optionBorder : 'transparent'}; 
                                                             ${isSelected && isDark ? 'box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.3);' : ''}
                                                             width: 60px; height: 55px; flex-shrink: 0;">
-                                                    <span style="font-size: 1.3rem; ${isSelected && isDark ? 'color: #202124;' : ''}">${c.icon || '📁'}</span>
+                                                    <span style="font-size: 1.3rem; ${isSelected && isDark ? 'color: #202124;' : ''}">${uicon(c.icon || 'hgi:Folder01')}</span>
                                                     <span style="font-size: 9px; color: ${textColor}; margin-top: 2px; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${c.name}</span>
                                                 </div>`;
                                             }).join('')}
@@ -577,7 +577,7 @@
                                                             border: 2px solid ${isSelected ? optionBorder : 'transparent'};
                                                             ${isSelected && isDark ? 'box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.3);' : ''}
                                                             width: 60px; height: 55px; flex-shrink: 0;">
-                                                    <span style="font-size: 1.3rem; ${isSelected && isDark ? 'color: #202124;' : ''}">${p.emoji || '⚖️'}</span>
+                                                    <span style="font-size: 1.3rem; ${isSelected && isDark ? 'color: #202124;' : ''}">${uicon(p.emoji || 'hgi:BalanceScale')}</span>
                                                     <span style="font-size: 9px; color: ${textColor}; margin-top: 2px; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${p.name}</span>
                                                 </div>`;
                                             }).join('')}
@@ -606,7 +606,7 @@
                                                             border: 2px solid ${isSelected ? optionBorder : 'transparent'};
                                                             ${isSelected && isDark ? 'box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.3);' : ''}
                                                             width: 60px; height: 55px; flex-shrink: 0;">
-                                                    <span style="font-size: 1.3rem; ${isSelected && isDark ? 'color: #202124;' : ''}">${u.emoji || '👤'}</span>
+                                                    <span style="font-size: 1.3rem; ${isSelected && isDark ? 'color: #202124;' : ''}">${uicon(u.emoji || 'hgi:User')}</span>
                                                     <span style="font-size: 9px; color: ${textColor}; margin-top: 2px; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${u.name}</span>
                                                 </div>`;
                                             }).join('')}
@@ -815,8 +815,8 @@
                                     <input type="text" id="cat_desc" value="${category?.description || ''}" class="w-full px-4 py-2 border rounded-lg">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium mb-2" style="color: #5f6368;">Ícone (emoji)</label>
-                                    <input type="text" id="cat_icon" maxlength="2" value="${category?.icon || ''}" class="w-full px-4 py-2 border rounded-lg">
+                                    <label class="block text-sm font-medium mb-2" style="color: #5f6368;">Ícone</label>
+                                    ${iconField('cat_icon', category?.icon || '', '')}
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium mb-2" style="color: #5f6368;">Cor</label>
@@ -1042,9 +1042,8 @@
                                     <input type="text" id="prof_name" required value="${profile?.name || ''}" style="height:42px;" class="w-full px-4 py-2 border rounded-lg">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium mb-2" style="color: #5f6368;">Emoji</label>
-                                    <input type="text" id="prof_emoji" value="${profile?.emoji || '⚖️'}" maxlength="10" 
-                                        style="height:42px;" class="w-20 px-4 py-2 border rounded-lg text-center text-xl" placeholder="⚖️">
+                                    <label class="block text-sm font-medium mb-2" style="color: #5f6368;">Ícone</label>
+                                    ${iconField('prof_emoji', profile?.emoji, 'hgi:BalanceScale')}
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium mb-2" style="color: #5f6368;">Divisão *</label>
@@ -1122,7 +1121,7 @@
                     const data = {
                         name: document.getElementById('prof_name').value,
                         description: '',
-                        emoji: document.getElementById('prof_emoji').value || '⚖️',
+                        emoji: document.getElementById('prof_emoji').value || 'hgi:BalanceScale',
                         users: profileUsers
                     };
                     
@@ -1296,9 +1295,8 @@
                                     <input type="email" id="usr_email" required value="${usr?.email || ''}" class="w-full px-4 py-2 border rounded-lg" style="background: ${inputBg}; color: ${textColor}; border-color: ${inputBorder};">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium mb-2" style="color: ${labelColor};">Emoji</label>
-                                    <input type="text" id="usr_emoji" value="${usr?.emoji || '👤'}" maxlength="10" 
-                                        class="w-20 px-4 border rounded-lg text-center text-xl" placeholder="👤" style="height:42px;background: ${inputBg}; color: ${textColor}; border-color: ${inputBorder};">
+                                    <label class="block text-sm font-medium mb-2" style="color: ${labelColor};">Ícone</label>
+                                    ${iconField('usr_emoji', usr?.emoji, 'hgi:User')}
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium mb-2" style="color: ${labelColor};">Senha ${usr ? '(deixe vazio para manter)' : '*'}</label>
@@ -1363,7 +1361,7 @@
                                         <label class="block text-sm font-medium mb-2" style="color: ${labelColor};">Perfil preferencial</label>
                                         <select id="usr_pref_profile" class="w-full px-4 py-2 border rounded-lg" style="background: ${inputBg}; color: ${textColor}; border-color: ${inputBorder};">
                                             <option value="">Nenhum</option>
-                                            ${profiles.filter(p => p.users?.some(u => u.user_id === (usr?.id || user.id))).map(p => '<option value="' + p.id + '" ' + (p.id === (usr?.preferred_split_profile_id || null) ? 'selected' : '') + '>' + (p.emoji || '⚖️') + ' ' + p.name + '</option>').join('')}
+                                            ${profiles.filter(p => p.users?.some(u => u.user_id === (usr?.id || user.id))).map(p => '<option value="' + p.id + '" ' + (p.id === (usr?.preferred_split_profile_id || null) ? 'selected' : '') + '>' + uiconLabel(p.emoji || 'hgi:BalanceScale', p.name) + '</option>').join('')}
                                         </select>
                                     </div>
 
@@ -1415,7 +1413,7 @@
                             name: document.getElementById('usr_name').value,
                             email: document.getElementById('usr_email').value,
                             color: document.getElementById('usr_color').value,
-                            emoji: document.getElementById('usr_emoji').value || '👤',
+                            emoji: document.getElementById('usr_emoji').value || 'hgi:User',
                             preferred_payment_method: parseInt(document.getElementById('usr_payment_value')?.value) || null,
                             preferred_balance_method: parseInt(document.getElementById('usr_balance_method')?.value) || null,
                             preferred_ipca_location: parseInt(document.getElementById('usr_ipca_location').value) || 1,
@@ -1435,7 +1433,7 @@
                             email: document.getElementById('usr_email').value,
                             password: document.getElementById('usr_pass').value,
                             color: document.getElementById('usr_color').value,
-                            emoji: document.getElementById('usr_emoji').value || '👤',
+                            emoji: document.getElementById('usr_emoji').value || 'hgi:User',
                             is_admin: document.getElementById('usr_admin')?.checked || false
                         });
                         await api(`${API}/users?${params}`, { method: 'POST' });

@@ -2,6 +2,7 @@ FROM node:22-alpine AS build
 WORKDIR /build
 COPY src/ src/
 COPY build.sh tailwind.config.js tailwind.input.css index.html ./
+COPY tools/ tools/
 RUN MINIFY=1 sh build.sh
 
 FROM nginx:alpine

@@ -19,7 +19,19 @@ cat src/js/00-icons.js \
     src/js/11-fab-audit.js \
     src/js/12-pwa-banner.js \
     src/js/13-investments.js \
+    src/js/14-icon-gallery.js \
     > dist/app.js
+
+# Galeria de ícones (seletor de ícones de categorias/perfis/usuários/targets):
+# gerada a partir do pacote npm, na pasta versionada dist/hgi/<versão>/.
+# A versão precisa bater com HGI_VER em src/js/14-icon-gallery.js.
+HGI_VERSION=4.5.0
+if [ ! -d "dist/hgi/$HGI_VERSION" ]; then
+    HGI_TMP=$(mktemp -d)
+    (cd "$HGI_TMP" && npm pack "@hugeicons/core-free-icons@$HGI_VERSION" --silent >/dev/null && tar xzf ./*.tgz)
+    node tools/gen-gallery.mjs "$HGI_TMP/package" "dist/hgi/$HGI_VERSION"
+    rm -rf "$HGI_TMP"
+fi
 
 cp src/css/app.css dist/app.css
 

@@ -39,14 +39,14 @@
             const renderExpense = (e) => {
                 // ✅ Emoji antes do nome
                 const category = byId(categories, e.category_id);
-                const emoji = category?.icon || '📁';
+                const emoji = category?.icon || 'hgi:Folder01';
                 
                 // Buscar nome e emoji do perfil e do usuário pagador
                 const profile = byId(profiles, e.split_profile_id);
                 const profileName = profile?.name || 'Perfil desconhecido';
-                const profileEmoji = profile?.emoji || '⚖️';
+                const profileEmoji = profile?.emoji || 'hgi:BalanceScale';
                 const paidUser = byId(users, e.paid_by_user_id);
-                const paidEmoji = paidUser?.emoji || '👤';
+                const paidEmoji = paidUser?.emoji || 'hgi:User';
                 
                 const _ePm = pmById(e.payment_method_id);
                 const pmIconHtml = _ePm && _ePm.icon_path
@@ -56,9 +56,9 @@
                 <div class="bg-white rounded-lg shadow p-4 mb-4">
                     <div class="flex justify-between items-stretch">
                         <div class="flex-1 min-w-0">
-                            <p class="font-bold text-lg"><span class="expense-info-badge" style="font-size:14px;">${emoji}</span> ${e.description}</p>
+                            <p class="font-bold text-lg"><span class="expense-info-badge" style="font-size:14px;">${uicon(emoji)}</span> ${e.description}</p>
                             <p class="text-sm text-gray-600">${new Date((e.original_date || e.expense_date) + 'T12:00:00').toLocaleDateString('pt-BR')}${e.is_recurring ? ' ' + ic('repeat', 13, 'margin-top:-2px') + '' : ''}${e.original_date && e.original_date !== e.expense_date ? ' ' + ic('next', 13, 'margin-top:-2px') + '' : ''}</p>
-                            <div style="display:flex;flex-direction:column;gap:3px;margin-top:3px;align-items:flex-start;"><span class="expense-info-badge">${paidEmoji} ${e.paid_by_name}</span><span class="expense-info-badge">${profileEmoji} ${profileName}</span></div>
+                            <div style="display:flex;flex-direction:column;gap:3px;margin-top:3px;align-items:flex-start;"><span class="expense-info-badge">${uicon(paidEmoji)} ${e.paid_by_name}</span><span class="expense-info-badge">${uicon(profileEmoji)} ${profileName}</span></div>
                             ${e.notes ? `<p class="text-sm text-gray-500 mt-2">${e.notes}</p>` : ''}
                         </div>
                         <div class="text-right ml-4 flex flex-col justify-between">

@@ -36,7 +36,7 @@ class User(Base):
     is_admin = Column(Boolean, default=False)
     is_active = Column(Boolean, default=True, index=True)
     color = Column(String(7), default='#3B82F6')
-    emoji = Column(String(10), default='👤')
+    emoji = Column(String(64), default='👤')
     display_order = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
     # Preferências do usuário
@@ -74,7 +74,7 @@ class SplitProfile(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
     description = Column(String)
-    emoji = Column(String(10), default='⚖️')
+    emoji = Column(String(64), default='⚖️')
     is_active = Column(Boolean, default=True, index=True)
     display_order = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -192,7 +192,7 @@ class Target(Base):
     id             = Column(Integer, primary_key=True, index=True)
     user_id        = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     name           = Column(String(100), nullable=False, default="Meu Target")
-    emoji          = Column(String(10), nullable=False, default="🎯")
+    emoji          = Column(String(64), nullable=False, default="🎯")
     monthly_amount = Column(Numeric(10, 2), nullable=False, default=0)
     category_ids   = Column(String, nullable=True)   # JSON: "[1,2,3]"
     payment_methods = Column(String, nullable=True)  # JSON: '[1,2,3]' — IDs de payment_methods; null = todos

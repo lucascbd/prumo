@@ -206,8 +206,8 @@
                     const canEdit = user.is_admin || r.created_by_user_id === user.id || r.paid_by_user_id === user.id;
                     const prof = byId(profiles, r.split_profile_id);
                     const paidUser = byId(users, r.paid_by_user_id);
-                    const profLabel  = prof     ? (prof.emoji||'⚖️')     + ' ' + prof.name     : (r.split_profile_name||'');
-                    const paidLabel  = paidUser ? (paidUser.emoji||'👤') + ' ' + paidUser.name : (r.paid_by_name||'');
+                    const profLabel  = prof     ? uicon(prof.emoji||'hgi:BalanceScale')     + ' ' + prof.name     : (r.split_profile_name||'');
+                    const paidLabel  = paidUser ? uicon(paidUser.emoji||'hgi:User') + ' ' + paidUser.name : (r.paid_by_name||'');
                     const iv = r.interval ?? 0;
                     const freqLabel = iv === 0 ? 'Mensal' : iv === 0.5 ? 'A cada 45 dias' : iv === 1 ? 'Bimestral (pula 1 mês)' : iv === 2 ? 'Trimestral (pula 2 meses)' : `Pula ${iv} meses`;
                     const enabled = r.is_enabled !== false;
@@ -217,7 +217,7 @@
                     return `<div class="target-item" style="background: #f1f3f4;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,0.1);opacity:${cardOpacity};">
                         <div style="flex:1;min-width:0;">
                             <div style="display:flex;align-items:baseline;gap:6px;min-width:0;">
-                                <p style="font-weight:600;font-size:14px;color:${textColor};margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">${r.category_emoji||'📁'} ${r.description}</p>
+                                <p style="font-weight:600;font-size:14px;color:${textColor};margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">${uicon(r.category_emoji||'hgi:Folder01')} ${r.description}</p>
                                 <p style="font-size:13px;font-weight:600;margin:0;white-space:nowrap;flex-shrink:0;color:${isDark?'#8ab4f8':'#1a73e8'} !important;">R$ ${formatBRL(r.total_amount)}</p>
                             </div>
                             <p style="font-size:12px;color:${subColor};margin:1px 0 0 0;">${profLabel}</p>
@@ -275,15 +275,15 @@
             const optionTextColor = isDark ? '#9aa0a6' : '#5f6368';
 
             const userOptions = users.map(u =>
-                '<option value="' + u.id + '" ' + (u.id === (rec?.paid_by_user_id || user.id) ? 'selected' : '') + '>' + (u.emoji||'👤') + ' ' + u.name + '</option>'
+                '<option value="' + u.id + '" ' + (u.id === (rec?.paid_by_user_id || user.id) ? 'selected' : '') + '>' + uiconLabel(u.emoji||'hgi:User', u.name) + '</option>'
             ).join('');
 
             const profileOptions = profiles.filter(p => p.is_active !== false).map(p =>
-                '<option value="' + p.id + '" ' + (p.id === (rec?.split_profile_id || user.preferred_split_profile_id || null) ? 'selected' : '') + '>' + (p.emoji||'⚖️') + ' ' + p.name + '</option>'
+                '<option value="' + p.id + '" ' + (p.id === (rec?.split_profile_id || user.preferred_split_profile_id || null) ? 'selected' : '') + '>' + uiconLabel(p.emoji||'hgi:BalanceScale', p.name) + '</option>'
             ).join('');
 
             const catOptions = categories.map(c =>
-                '<option value="' + c.id + '" ' + (c.id === (rec?.category_id||null) ? 'selected' : '') + '>' + (c.icon||'📁') + ' ' + c.name + '</option>'
+                '<option value="' + c.id + '" ' + (c.id === (rec?.category_id||null) ? 'selected' : '') + '>' + uiconLabel(c.icon||'hgi:Folder01', c.name) + '</option>'
             ).join('');
 
             const _recPmList = activePms(rec?.paid_by_user_id || user.id);
@@ -932,7 +932,7 @@
                 <div class="category-item" data-id="${c.id}" style="background: #f1f3f4; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.1); opacity: ${hidden ? '0.5' : '1'};">
                     <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
                         ${user.is_admin ? '<span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px; flex-shrink: 0;">' + ic('drag', 18) + '</span>' : ''}
-                        <span style="font-size: 1.5rem; flex-shrink: 0;">${c.icon || '📁'}</span>
+                        <span style="font-size: 1.5rem; flex-shrink: 0;">${uicon(c.icon || 'hgi:Folder01')}</span>
                         <div style="min-width: 0;">
                             <p style="font-weight: 500; margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.name}</p>
                             ${c.description ? `<p style="font-size: 12px; color: #5f6368; margin: 2px 0 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.description}</p>` : ''}
@@ -1005,7 +1005,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             ${user.is_admin ? '<span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px;">' + ic('drag', 18) + '</span>' : ''}
-                            <span style="font-size: 1.25rem;">${p.emoji || '⚖️'}</span>
+                            <span style="font-size: 1.25rem;">${uicon(p.emoji || 'hgi:BalanceScale')}</span>
                             <p style="font-weight: 500; margin: 0; font-size: 14px;">${p.name}</p>
                         </div>
                         ${user.is_admin ? `
@@ -1019,7 +1019,7 @@
                         ${p.users.map(u => {
                             const usr = users.find(x => x.id === u.user_id);
                             return `<div style="display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0;">
-                                <span>${usr?.emoji || '👤'} ${usr?.name || 'Usuário ' + u.user_id}</span>
+                                <span>${uicon(usr?.emoji || 'hgi:User')} ${usr?.name || 'Usuário ' + u.user_id}</span>
                                 <span style="font-weight: 500; color: #1a73e8;">${formatBRL(u.percentage * 100)}%</span>
                             </div>`;
                         }).join('')}
@@ -1068,7 +1068,7 @@
                 <div class="user-item" data-id="${u.id}" style="background: #f1f3f4; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                     <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
                         ${user.is_admin ? '<span style="font-size: 16px; color: #9aa0a6; cursor: grab; padding: 4px; flex-shrink: 0;">' + ic('drag', 18) + '</span>' : ''}
-                        <span style="font-size: 1.25rem; flex-shrink: 0;">${u.emoji || '👤'}</span>
+                        <span style="font-size: 1.25rem; flex-shrink: 0;">${uicon(u.emoji || 'hgi:User')}</span>
                         <div style="width: 16px; height: 16px; border-radius: 4px; background: ${u.color || '#3B82F6'}; flex-shrink: 0;"></div>
                         <div style="min-width: 0;">
                             <p style="font-weight: 500; margin: 0; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
