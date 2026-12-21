@@ -659,6 +659,43 @@
                 btn.style.borderColor=on?sb:'transparent';btn.style.background=on?sg:db;
             });
         }
+        // Dropdown customizado do Target (o <select> oculto continua sendo a fonte do valor)
+        function _dailyTargetOptHtml(t){
+            return t
+                ? `<span style="display:inline-flex;flex-shrink:0;">${uicon(t.emoji||'hgi:Target02','16px')}</span><span class="truncate">${t.name}</span>`
+                : `<span class="truncate">Sem meta</span>`;
+        }
+        function renderDailyTargetDropdown(){
+            const sel=document.getElementById('dailyTargetSelect');
+            const list=document.getElementById('dailyTargetList');
+            const txt=document.getElementById('dailyTargetText');
+            if(!sel||!list||!txt) return;
+            const cur=sel.value;
+            const opts=[null,...(targets||[])];
+            list.innerHTML=opts.map(t=>{
+                const v=t?String(t.id):'';
+                const on=v===cur;
+                return `<button type="button" onclick="pickDailyTarget('${v}')" class="w-full flex items-center gap-2 py-1 px-2 rounded text-sm text-left hover:bg-gray-100${on?' font-semibold':''}" style="${on?'color:#1a73e8;':''}">${_dailyTargetOptHtml(t)}</button>`;
+            }).join('');
+            const curT=cur?(targets||[]).find(t=>String(t.id)===cur):null;
+            txt.innerHTML=_dailyTargetOptHtml(curT);
+        }
+        function toggleDailyTargetDropdown(){
+            document.getElementById('dailyTargetDropdown')?.classList.toggle('hidden');
+        }
+        function pickDailyTarget(v){
+            const sel=document.getElementById('dailyTargetSelect');
+            document.getElementById('dailyTargetDropdown')?.classList.add('hidden');
+            if(!sel||sel.value===v) return;
+            sel.value=v;
+            renderDailyTargetDropdown();
+            onDailyTargetChange();
+        }
+        document.addEventListener('click', e=>{
+            const dd=document.getElementById('dailyTargetDropdown');
+            const btn=document.getElementById('dailyTargetBtn');
+            if(dd&&btn&&!dd.contains(e.target)&&!btn.contains(e.target)) dd.classList.add('hidden');
+        });
         function onDailyTargetChange(){
             const sel=document.getElementById('dailyTargetSelect');
             const tgtId=sel?parseInt(sel.value):NaN;

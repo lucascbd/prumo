@@ -432,12 +432,29 @@
             el.style.top  = y + 'px';
         }
 
+        // ── Linhas do tooltip HTML dos gráficos diários ──
+        function _tipSep(dark) { return `<div style="border-top:1px solid ${dark ? '#5f6368' : '#e0e0e0'};margin:4px 0;"></div>`; }
+        function _tipDot(color) { return `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color};"></span>`; }
+        function _tipRow(iconHtml, label, value, color, bold) {
+            return `<div style="display:flex;align-items:center;gap:8px;">`
+                + `<span style="display:inline-flex;align-items:center;justify-content:center;width:16px;flex-shrink:0;color:${color || 'inherit'};">${iconHtml}</span>`
+                + (label ? `<span${bold ? ' style="font-weight:600;"' : ''}>${label}</span>` : '')
+                + `<span style="margin-left:auto;padding-left:14px;font-variant-numeric:tabular-nums;font-weight:${bold ? 700 : 600};">R$ ${formatBRL(value)}</span></div>`;
+        }
+        // Categoria: ícone da galeria na cor da categoria; emoji legado ➔ bolinha colorida + nome
+        function _tipCatRow(name, c) {
+            return isHgi(c.emoji)
+                ? _tipRow(uicon(c.emoji, '16px'), '', c.total, c.color)
+                : _tipRow(_tipDot(c.color), name, c.total, c.color);
+        }
+        function _tipTitle(t) { return `<div style="font-weight:700;margin-bottom:3px;">${t}</div>`; }
+
         // Oculta tooltips externos ao rolar ou trocar de aba (evita tooltip "voando")
         let _suppressTooltips = false;
         let _suppressTooltipTimer = null;
         function _hideCustomTooltips() {
             // Sem cache: os elementos são criados sob demanda em showChartTooltip
-            ['inflTooltip','catInflTooltip','pvTooltip','mvmTooltip'].forEach(id => {
+            ['inflTooltip','catInflTooltip','pvTooltip','mvmTooltip','dailyTooltip','dailyAccTooltip'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.style.opacity = '0';
             });
@@ -1759,6 +1776,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                         }
                         dailyTargetInitialized=true;
                     }
+                    renderDailyTargetDropdown();
                 }
 
                 // Target selecionado ➔ linha tracejada (adaptativa ou fixa)
@@ -1888,6 +1906,7 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                         const cat = byId(categories, expense.category_id);
                         const catName = cat?.name || 'Outros';
                         const catEmoji = cat?.icon || 'hgi:Folder01';
+                        const catColor = cat?.color || '#999';
                         for (const split of expense.splits) {
                             if (split.user_id !== user.id) continue;
                             const dd = new Date(split.due_date + 'T00:00:00');
@@ -1896,11 +1915,11 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                             if (isCurMonExp) {
                                 _gastosDia[dd.getDate()] += amt;
                                 const dc = _catDia[dd.getDate()];
-                                if (!dc[catName]) dc[catName] = { total: 0, emoji: catEmoji };
+                                if (!dc[catName]) dc[catName] = { total: 0, emoji: catEmoji, color: catColor };
                                 dc[catName].total += amt;
                             } else {
                                 _parcelas += amt;
-                                if (!_catParcelas[catName]) _catParcelas[catName] = { total: 0, emoji: catEmoji };
+                                if (!_catParcelas[catName]) _catParcelas[catName] = { total: 0, emoji: catEmoji, color: catColor };
                                 _catParcelas[catName].total += amt;
                             }
                         }
@@ -1966,40 +1985,40 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                             plugins: {
                                 legend: { display: false },
                                 tooltip: {
+                                    enabled: false,
                                     filter: item => item.raw != null,
-                                    callbacks: {
-                                        title: items => `Dia ${items[0].label}`,
-                                        label: () => null,
-                                        afterBody: items => {
-                                            const sp = items.find(i => i.datasetIndex === 0);
-                                            if (!sp || sp.raw == null) return [];
-                                            const over = monthlyTarget != null && sp.raw > monthlyTarget;
-                                            const lines = [];
-                                            lines.push(`${over ? '🔴' : '🔵'} Acumulado: R$ ${formatBRL(sp.raw)}`);
-                                            if (monthlyTarget != null) {
-                                                const diff = monthlyTarget - sp.raw;
-                                                lines.push(diff >= 0 ? `✅ Folga: R$ ${formatBRL(diff)}` : `⚠️ Estouro: R$ ${formatBRL(-diff)}`);
-                                            }
-                                            // Breakdown por categoria acumulado até este dia
-                                            const upToDay = days[sp.dataIndex];
-                                            const catAccum = {};
-                                            for (const [n, c] of Object.entries(_catParcelas)) {
-                                                catAccum[n] = { total: c.total, emoji: c.emoji };
-                                            }
-                                            for (let d = 1; d <= upToDay; d++) {
-                                                for (const [n, c] of Object.entries(_catDia[d] || {})) {
-                                                    if (!catAccum[n]) catAccum[n] = { total: 0, emoji: c.emoji };
-                                                    catAccum[n].total += c.total;
-                                                }
-                                            }
-                                            const sorted = Object.entries(catAccum).sort((a, b) => b[1].total - a[1].total);
-                                            const MAX_CATS = 7;
-                                            if (sorted.length > 0) lines.push('──────────────');
-                                            lines.push(...sorted.slice(0, MAX_CATS).map(([name, c]) => `${uiconLabel(c.emoji, name)}: R$ ${formatBRL(c.total)}`));
-                                            if (sorted.length > MAX_CATS) lines.push(`… e mais ${sorted.length - MAX_CATS} categorias`);
-                                            return lines;
+                                    external: ({ chart, tooltip }) => showChartTooltip('dailyAccTooltip', chart, tooltip, dark => {
+                                        const items = tooltip.dataPoints || [];
+                                        const sp = items.find(i => i.datasetIndex === 0);
+                                        if (!sp || sp.raw == null) return _tipTitle(`Dia ${items[0]?.label ?? ''}`);
+                                        const over = monthlyTarget != null && sp.raw > monthlyTarget;
+                                        let html = _tipTitle(`Dia ${sp.label}`);
+                                        html += _tipRow(_tipDot(over ? '#ef4444' : '#1a73e8'), 'Acumulado', sp.raw, null, true);
+                                        if (monthlyTarget != null) {
+                                            const diff = monthlyTarget - sp.raw;
+                                            html += diff >= 0
+                                                ? _tipRow(ic('ok', 14), 'Folga', diff, '#34a853')
+                                                : _tipRow(ic('warn', 14), 'Estouro', -diff, '#ef4444');
                                         }
-                                    }
+                                        // Breakdown por categoria acumulado até este dia
+                                        const upToDay = days[sp.dataIndex];
+                                        const catAccum = {};
+                                        for (const [n, c] of Object.entries(_catParcelas)) {
+                                            catAccum[n] = { total: c.total, emoji: c.emoji, color: c.color };
+                                        }
+                                        for (let d = 1; d <= upToDay; d++) {
+                                            for (const [n, c] of Object.entries(_catDia[d] || {})) {
+                                                if (!catAccum[n]) catAccum[n] = { total: 0, emoji: c.emoji, color: c.color };
+                                                catAccum[n].total += c.total;
+                                            }
+                                        }
+                                        const sorted = Object.entries(catAccum).sort((a, b) => b[1].total - a[1].total);
+                                        const MAX_CATS = 7;
+                                        if (sorted.length > 0) html += _tipSep(dark);
+                                        html += sorted.slice(0, MAX_CATS).map(([name, c]) => _tipCatRow(name, c)).join('');
+                                        if (sorted.length > MAX_CATS) html += `<div style="opacity:.7;">… e mais ${sorted.length - MAX_CATS} categorias</div>`;
+                                        return html;
+                                    })
                                 }
                             },
                             scales: {
@@ -2129,49 +2148,39 @@ const monthsToSend = checkedMonths.length > 0 ? checkedMonths : (window._allIpca
                         plugins: {
                             legend: { display: false },
                             tooltip: {
+                                enabled: false,
                                 filter: item => {
                                     if (item.datasetIndex === 0) return item.raw !== 0;
                                     if (targetLineData && item.datasetIndex === 1) return true;
                                     if (item.datasetIndex === nextMonthDsIdx) return item.raw != null;
                                     return false;
                                 },
-                                callbacks: {
-                                    title: items => `Dia ${items[0].label}`,
-                                    label: () => null,
-                                    beforeBody: items => {
-                                        const tetoItem = targetLineData ? items.find(i => i.datasetIndex === 1) : null;
-                                        if (!tetoItem) return [];
-                                        const spendItem = items.find(i => i.datasetIndex === 0 && i.raw > 0);
+                                external: ({ chart, tooltip }) => showChartTooltip('dailyTooltip', chart, tooltip, dark => {
+                                    const items = tooltip.dataPoints || [];
+                                    let html = _tipTitle(`Dia ${items[0]?.label ?? ''}`);
+                                    const tetoItem = targetLineData ? items.find(i => i.datasetIndex === 1) : null;
+                                    const spendItem = items.find(i => i.datasetIndex === 0 && i.raw);
+                                    const nextItem = items.find(i => i.datasetIndex === nextMonthDsIdx && i.raw != null);
+                                    if (tetoItem) {
                                         const rawVal = targetRawData[tetoItem.dataIndex] ?? tetoItem.raw;
-                                        const label = rawVal <= 0
-                                            ? '🔴 Estourou'
-                                            : uiconLabel(selTarget.emoji || 'hgi:Target02', 'Target');
-                                        const displayVal = rawVal <= 0 ? Math.abs(rawVal) : tetoItem.raw;
-                                        const lines = [`${label}: R$ ${formatBRL(displayVal)}`];
-                                        if (spendItem) lines.push('──────────────');
-                                        return lines;
-                                    },
-                                    afterBody: items => {
-                                        const spendItem = items.find(i => i.datasetIndex === 0);
-                                        const nextItem = items.find(i => i.datasetIndex === nextMonthDsIdx && i.raw != null);
-                                        const lines = [];
-                                        if (spendItem && spendItem.raw) {
-                                            const d = parseInt(spendItem.label);
-                                            const cats = dailyData[d]?.cats || {};
-                                            const sorted = Object.entries(cats).sort((a, b) => b[1].total - a[1].total);
-                                            lines.push(...sorted.map(([name, c]) => `${uiconLabel(c.emoji, name)}: R$ ${formatBRL(c.total)}`));
-                                            if (sorted.length > 1) {
-                                                lines.push('──────────────');
-                                                lines.push(`Total: R$ ${formatBRL(dailyData[d].total)}`);
-                                            }
-                                        }
-                                        if (nextItem) {
-                                            if (lines.length) lines.push('──────────────');
-                                            lines.push(`➡️ Próx. mês: R$ ${formatBRL(nextItem.raw)}`);
-                                        }
-                                        return lines;
+                                        html += rawVal <= 0
+                                            ? _tipRow(ic('warn', 14), 'Estourou', Math.abs(rawVal), '#ef4444')
+                                            : _tipRow(uicon(selTarget.emoji || 'hgi:Target02', '16px'), 'Target', tetoItem.raw, '#f59e0b');
+                                        if (spendItem || nextItem) html += _tipSep(dark);
                                     }
-                                }
+                                    if (spendItem) {
+                                        const d = parseInt(spendItem.label);
+                                        const cats = dailyData[d]?.cats || {};
+                                        const sorted = Object.entries(cats).sort((a, b) => b[1].total - a[1].total);
+                                        html += sorted.map(([name, c]) => _tipCatRow(name, c)).join('');
+                                        if (sorted.length > 1) html += _tipSep(dark) + _tipRow('', 'Total', dailyData[d].total, null, true);
+                                    }
+                                    if (nextItem) {
+                                        if (spendItem) html += _tipSep(dark);
+                                        html += _tipRow(ic('next', 14), 'Próx. mês', nextItem.raw, nmColor);
+                                    }
+                                    return html;
+                                })
                             }
                         },
                         scales: {

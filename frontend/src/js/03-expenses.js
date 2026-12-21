@@ -56,7 +56,7 @@
                 <div class="bg-white rounded-lg shadow p-4 mb-4">
                     <div class="flex justify-between items-stretch">
                         <div class="flex-1 min-w-0">
-                            <p class="font-bold text-lg"><span class="expense-info-badge" style="font-size:14px;">${uicon(emoji)}</span> ${e.description}</p>
+                            <p class="font-bold text-lg" style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px;line-height:1;display:inline-flex;flex-shrink:0;color:${category?.color || '#5f6368'};">${uicon(emoji)}</span><span style="min-width:0;">${e.description}</span></p>
                             <p class="text-sm text-gray-600">${new Date((e.original_date || e.expense_date) + 'T12:00:00').toLocaleDateString('pt-BR')}${e.is_recurring ? ' ' + ic('repeat', 13, 'margin-top:-2px') + '' : ''}${e.original_date && e.original_date !== e.expense_date ? ' ' + ic('next', 13, 'margin-top:-2px') + '' : ''}</p>
                             <div style="display:flex;flex-direction:column;gap:3px;margin-top:3px;align-items:flex-start;"><span class="expense-info-badge">${uicon(paidEmoji)} ${e.paid_by_name}</span><span class="expense-info-badge">${uicon(profileEmoji)} ${profileName}</span></div>
                             ${e.notes ? `<p class="text-sm text-gray-500 mt-2">${e.notes}</p>` : ''}
