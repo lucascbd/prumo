@@ -1,7 +1,7 @@
 // Firebase Messaging Service Worker + PWA
 // Este arquivo é OBRIGATÓRIO e deve estar na raiz do site
 
-const CACHE_NAME = 'splitmate-v1.2';
+const CACHE_NAME = 'prumo-v2';
 
 importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js');
@@ -36,7 +36,8 @@ self.addEventListener('install', (event) => {
           '/index.html',
           '/manifest.json',
           '/icon-192.png',
-          '/icon-512.png'
+          '/icon-512.png',
+          '/badge-96.png'
         ]).catch(err => {
           console.warn('[SW] ⚠️ Alguns arquivos não foram cacheados');
         });
@@ -126,14 +127,14 @@ self.addEventListener('fetch', (event) => {
 messaging.onBackgroundMessage((payload) => {
   console.log('[firebase-messaging-sw.js] 📩 Mensagem recebida:', payload);
   
-  const notificationTitle = payload.notification?.title || payload.data?.title || '💸 SplitMate';
+  const notificationTitle = payload.notification?.title || payload.data?.title || '💸 Prumo';
   const notificationOptions = {
     body: payload.notification?.body || payload.data?.body || 'Nova notificação',
     icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    badge: '/badge-96.png',
     vibrate: [200, 100, 200],
     data: payload.data || {},
-    tag: 'splitmate-notification',
+    tag: 'prumo-notification',
     requireInteraction: false
   };
 
@@ -154,7 +155,7 @@ self.addEventListener('notificationclick', (event) => {
       includeUncontrolled: true
     }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url.includes('splitmate') && 'focus' in client) {
+        if (client.url.startsWith(self.registration.scope) && 'focus' in client) {
           return client.focus();
         }
       }

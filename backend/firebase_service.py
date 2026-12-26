@@ -98,7 +98,7 @@ class FirebaseService:
         payload = {"title": title, "body": body, **(data or {})}
         webpush_cfg = messaging.WebpushConfig(
             fcm_options=messaging.WebpushFCMOptions(
-                link="https://splitmate.lucascbd.app.br/"
+                link="https://prumo.lucascbd.app.br/"
             )
         )
         for i in range(0, len(tokens), 500):

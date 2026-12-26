@@ -9,7 +9,8 @@ FROM nginx:alpine
 RUN rm /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/conf.d/fiscio.conf
 COPY manifest.json firebase-messaging-sw.js \
-     icon-32.png icon-192.png icon-512.png \
+     icon-32.png icon-192.png icon-512.png badge-96.png \
      /usr/share/nginx/html/
+COPY brand/ /usr/share/nginx/html/brand/
 COPY --from=build /build/dist/ /usr/share/nginx/html/
 EXPOSE 80
