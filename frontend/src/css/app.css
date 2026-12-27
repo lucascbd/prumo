@@ -1541,3 +1541,8 @@
         .dark-mode .icon-picker-foot { border-color: #3c4043; }
         .dark-mode .icon-picker-foot input { border-color: #5f6368; color: #e8eaed; }
         .dark-mode .icon-picker-use { background: #3c4043; color: #8ab4f8; }
+
+        /* ── Logo Prumo (símbolo #prumoLogo no index.html) ── */
+        .prumo-logo { display:block; --lg-base:#0B1F3A; --lg-top:#2563EB; --lg-text:#0B1F3A; }
+        nav .prumo-logo { --lg-base:rgba(255,255,255,.55); --lg-top:#FFFFFF; --lg-text:#FFFFFF; }
+        .dark-mode .prumo-logo { --lg-base:#FFFFFF; --lg-top:#60A5FA; --lg-text:#FFFFFF; }
