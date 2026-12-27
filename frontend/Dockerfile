@@ -7,7 +7,7 @@ RUN MINIFY=1 sh build.sh
 
 FROM nginx:alpine
 RUN rm /etc/nginx/conf.d/default.conf
-COPY nginx.conf /etc/nginx/conf.d/fiscio.conf
+COPY nginx.conf /etc/nginx/conf.d/prumo.conf
 COPY manifest.json firebase-messaging-sw.js \
      icon-32.png icon-192.png icon-512.png badge-96.png \
      /usr/share/nginx/html/

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script de Fechamento de Faturas - SplitMate
+Script de Fechamento de Faturas - Prumo
 Atualiza is_closed nos cartões de crédito com base na data de fechamento calculada.
 
 Lógica: se hoje > closing (vencimento - 7 dias), a fatura está fechada.
@@ -82,14 +82,14 @@ def update_faturas(db, today: date, dry_run: bool = False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Atualizar fechamento de faturas do SplitMate')
+    parser = argparse.ArgumentParser(description='Atualizar fechamento de faturas do Prumo')
     parser.add_argument('--dry-run', action='store_true', help='Simula sem salvar no banco')
     args = parser.parse_args()
 
     today = date.today()
 
     print("=" * 60)
-    print(f"💳  SplitMate — Fechamento de Faturas")
+    print(f"💳  Prumo — Fechamento de Faturas")
     print(f"📅  Data: {today.isoformat()}")
     if args.dry_run:
         print("⚠️   MODO DRY-RUN — nada será salvo")

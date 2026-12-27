@@ -79,7 +79,7 @@ self.addEventListener('fetch', (event) => {
 
   // Ignorar APIs, recursos externos e não-GET
   if (event.request.method !== 'GET') return;
-  if (url.includes('/api/') || url.includes('splitmate-backend') ||
+  if (url.includes('/api/') ||
       url.includes('firebasestorage') || url.includes('googleapis') ||
       url.includes('gstatic') || url.includes('jsdelivr')) {
     return;

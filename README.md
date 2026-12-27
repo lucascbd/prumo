@@ -52,13 +52,13 @@ Interface completa em modo escuro ou claro, com preferência salva por dispositi
 Coloque o `firebase-credentials.json` no servidor antes de criar o Stack:
 
 ```bash
-mkdir -p /opt/fiscio
-scp firebase-credentials.json user@seu-servidor:/opt/fiscio/firebase-credentials.json
+mkdir -p /opt/prumo
+scp firebase-credentials.json user@seu-servidor:/opt/prumo/firebase-credentials.json
 ```
 
 > Se não for usar push notifications, crie um arquivo vazio:
 > ```bash
-> touch /opt/fiscio/firebase-credentials.json
+> touch /opt/prumo/firebase-credentials.json
 > ```
 
 ---
@@ -66,10 +66,10 @@ scp firebase-credentials.json user@seu-servidor:/opt/fiscio/firebase-credentials
 ### 2. Criar o Stack no Portainer
 
 1. Portainer → **Stacks** → **Add Stack**
-2. Nome: `fiscio`
+2. Nome: `prumo`
 3. Selecione **Git Repository**
 4. Preencha:
-   - **Repository URL:** `https://github.com/lucascbd/fisc.io`
+   - **Repository URL:** `https://github.com/lucascbd/prumo`
    - **Repository reference:** `refs/heads/main`
    - **Compose path:** `docker-compose.yml`
 5. Em **Environment variables**, adicione:
@@ -82,7 +82,7 @@ scp firebase-credentials.json user@seu-servidor:/opt/fiscio/firebase-credentials
 | `SECRET_KEY` | ver abaixo | Chave JWT |
 | `APP_NAME` | `Prumo` | Nome da aplicação |
 | `DEBUG` | `False` | Modo debug |
-| `FIREBASE_CREDENTIALS_PATH` | `/opt/fiscio/firebase-credentials.json` | Caminho do arquivo de credenciais Firebase |
+| `FIREBASE_CREDENTIALS_PATH` | `/opt/prumo/firebase-credentials.json` | Caminho do arquivo de credenciais Firebase |
 | `FRONTEND_PORT` | `3005` | Porta exposta do frontend |
 | `BACKEND_PORT` | `8080` | Porta exposta do backend |
 
@@ -110,7 +110,7 @@ Frontend disponível em: `http://seu-servidor:<FRONTEND_PORT>`
 
 ### 4. Atualizar
 
-No Portainer → Stacks → fiscio → **Pull and redeploy**
+No Portainer → Stacks → *(nome do seu stack)* → **Pull and redeploy**
 
 O banco de dados **não é apagado** em atualizações. Apenas o código do backend e frontend é atualizado.
 
@@ -160,7 +160,7 @@ O container `prumo-cron` executa automaticamente:
 ## Estrutura do repositório
 
 ```
-fisc.io/
+prumo/
 ├── docker-compose.yml
 ├── backend/
 │   ├── Dockerfile

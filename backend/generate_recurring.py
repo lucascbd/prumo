@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script de Despesas Recorrentes - SplitMate
+Script de Despesas Recorrentes - Prumo
 Gera as despesas recorrentes do mês atual caso ainda não tenham sido geradas.
 
 Uso via cron (rodar todo dia às 00:00):
@@ -129,7 +129,7 @@ def generate_for_month(db, target_date: date, dry_run: bool = False, force: bool
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Gerar despesas recorrentes do SplitMate')
+    parser = argparse.ArgumentParser(description='Gerar despesas recorrentes do Prumo')
     parser.add_argument('--dry-run', action='store_true', help='Simula sem salvar no banco')
     parser.add_argument('--force',   action='store_true', help='Regera mesmo que já tenha sido gerado este mês')
     args = parser.parse_args()
@@ -137,7 +137,7 @@ def main():
     today = date.today()
 
     print("=" * 60)
-    print(f"🔁  SplitMate — Despesas Recorrentes")
+    print(f"🔁  Prumo — Despesas Recorrentes")
     print(f"📅  Data: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print(f"📆  Mês alvo: {today.strftime('%Y-%m')}")
     if args.dry_run: print("⚠️   MODO DRY-RUN — nada será salvo")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script de Lembretes Mensais - SplitMate
+Script de Lembretes Mensais - Prumo
 Envia notificações personalizadas na primeira segunda-feira de cada mês
 
 Uso via cron (rodar a cada hora para respeitar horários individuais):
@@ -204,13 +204,13 @@ def send_reminders(db, force=False, test=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Enviar lembretes mensais do SplitMate')
+    parser = argparse.ArgumentParser(description='Enviar lembretes mensais do Prumo')
     parser.add_argument('--test', action='store_true', help='Modo teste (não envia notificações)')
     parser.add_argument('--force', action='store_true', help='Ignora verificação de primeira segunda-feira')
     args = parser.parse_args()
     
     print("=" * 60)
-    print(f"🔔 SplitMate - Lembretes Mensais")
+    print(f"🔔 Prumo - Lembretes Mensais")
     print(f"📅 Data: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 60)
     
