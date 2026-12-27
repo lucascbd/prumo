@@ -192,6 +192,31 @@ _ICONS_DIR = "/app/icons"
 os.makedirs(f"{_ICONS_DIR}/library", exist_ok=True)
 app.mount("/icons", StaticFiles(directory=_ICONS_DIR), name="icons")
 
+
+def _migrate_library_png_to_svg():
+    """Logos da galeria que viraram SVG: aponta os métodos de pagamento salvos com o
+    .png antigo (que não existe mais na imagem) para o .svg de mesmo nome."""
+    from sqlalchemy import text
+    from database import SessionLocal
+    lib = f"{_ICONS_DIR}/library"
+    names = [f[:-4] for f in os.listdir(lib)
+             if f.endswith(".svg") and not os.path.exists(f"{lib}/{f[:-4]}.png")]
+    if not names:
+        return
+    db = SessionLocal()
+    try:
+        for n in names:
+            db.execute(text("UPDATE payment_methods SET icon_path = :new WHERE icon_path = :old"),
+                       {"new": f"/icons/library/{n}.svg", "old": f"/icons/library/{n}.png"})
+        db.commit()
+    except Exception:
+        db.rollback()
+    finally:
+        db.close()
+
+
+_migrate_library_png_to_svg()
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
