@@ -197,7 +197,7 @@
                 const result = await api(`${API}/${type}/${id}`, {method: 'DELETE'});
                 
                 if (result.soft_delete) {
-                    alert('Item desativado. Mantido no histórico pois possui despesas.');
+                    alert('Item desativado. Mantido no histórico pois está em uso por despesas ou despesas recorrentes.');
                 }
                 
                 if (type === 'income') {

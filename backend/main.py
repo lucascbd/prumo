@@ -1371,9 +1371,11 @@ def delete_category(category_id: int, db: Session = Depends(get_db), _: User = D
     if not category:
         raise HTTPException(status_code=404, detail="Category not found")
     
-    has_expenses = db.query(Expense).filter(Expense.category_id == category_id).first()
-    
-    if has_expenses:
+    # Despesas e recorrências referenciam a categoria (FK obrigatória): nesses casos só desativa
+    in_use = (db.query(Expense.id).filter(Expense.category_id == category_id).first()
+              or db.query(RecurringExpense.id).filter(RecurringExpense.category_id == category_id).first())
+
+    if in_use:
         category.is_active = False
         db.commit()
         return {"message": "Category deactivated", "soft_delete": True}
@@ -1712,9 +1714,11 @@ def delete_profile(profile_id: int, db: Session = Depends(get_db), _: User = Dep
     if not profile:
         raise HTTPException(status_code=404, detail="Profile not found")
     
-    has_expenses = db.query(Expense).filter(Expense.split_profile_id == profile_id).first()
-    
-    if has_expenses:
+    # Despesas e recorrências referenciam o perfil (FK obrigatória): nesses casos só desativa
+    in_use = (db.query(Expense.id).filter(Expense.split_profile_id == profile_id).first()
+              or db.query(RecurringExpense.id).filter(RecurringExpense.split_profile_id == profile_id).first())
+
+    if in_use:
         profile.is_active = False
         db.commit()
         return {"message": "Profile deactivated", "soft_delete": True}
